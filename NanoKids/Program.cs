@@ -1,0 +1,271 @@
+using Finbuckle.MultiTenant;
+using Finbuckle.MultiTenant.Abstractions;
+using Finbuckle.MultiTenant.AspNetCore.Extensions;
+using Finbuckle.MultiTenant.Extensions;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using NanoKids.Api.Auth;
+using NanoKids.Api.Middleware;
+using NanoKids.Api.Swagger;
+using NanoKids.Application.Auth;
+using NanoKids.Application.Tenants;
+using NanoKids.Core.Models;
+using NanoKids.Infrastructure.Identity;
+using NanoKids.Infrastructure.Persistence;
+using NanoKids.Infrastructure.Services;
+using NanoKids.Infrastructure.TenantStore;
+using System.Text;
+
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ===== Database Configuration =====
+
+// Central tenant store database (with Master Identity)
+builder.Services.AddDbContext<TenantStoreDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("TenantStore")));
+
+// Per-tenant database context (connection string resolved at runtime)
+builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+{
+    // Connection string is configured in ApplicationDbContext.OnConfiguring via IMultiTenantContextAccessor
+});
+
+// ===== Multi-Tenancy Configuration =====
+
+builder.Services.AddMultiTenant<AppTenantInfo>()
+    .WithHostStrategy("__tenant__.*")           // Primary: subdomain (tenant1.myapp.com)
+    .WithHostStrategy("__tenant__.api.*")           // Primary: subdomain (tenant1.myapp.com)
+    .WithHeaderStrategy("X-Tenant")             // Fallback: header for API clients
+    .WithClaimStrategy("tenant_id");            // Fallback: JWT claim
+
+// Register custom tenant store
+builder.Services.AddScoped<IMultiTenantStore<AppTenantInfo>, CustomTenantStore>();
+
+// ===== Context Services =====
+
+builder.Services.AddScoped<CurrentBranchService>();
+builder.Services.AddScoped<CurrentUserService>();
+builder.Services.AddScoped<CurrentTenantService>();
+
+// ===== Master Identity (SuperAdmin, CustomerServices) =====
+
+builder.Services.AddIdentity<MasterUser, MasterRole>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 8;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<TenantStoreDbContext>()
+.AddDefaultTokenProviders();
+
+// ===== Tenant Identity (TenantAdmin, BranchManager, Staff, Teacher) =====
+
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 8;
+    options.User.RequireUniqueEmail = true;
+})
+.AddRoles<ApplicationRole>()
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddSignInManager<SignInManager<ApplicationUser>>()
+.AddDefaultTokenProviders();
+
+// ===== JWT Authentication =====
+
+var jwtSecret = builder.Configuration["Jwt:Secret"] 
+    ?? throw new InvalidOperationException("JWT:Secret not configured in appsettings.json");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "NanoKids";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "NanoKids";
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+// ===== Authorization Policies =====
+
+builder.Services.AddAuthorization(options =>
+{
+    // Full access to tenant management (create, update, delete)
+    options.AddPolicy(AuthPolicies.TenantFullAccess, policy =>
+        policy.RequireRole(MasterRoles.SuperAdmin));
+    
+    // Read-only access to tenant information
+    options.AddPolicy(AuthPolicies.TenantReadAccess, policy =>
+        policy.RequireRole(MasterRoles.SuperAdmin, MasterRoles.CustomerServices));
+    
+    // Modify tenant status (activate, suspend, cancel)
+    options.AddPolicy(AuthPolicies.TenantStatusManagement, policy =>
+        policy.RequireRole(MasterRoles.SuperAdmin));
+    
+    // Delete tenants permanently
+    options.AddPolicy(AuthPolicies.TenantDelete, policy =>
+        policy.RequireRole(MasterRoles.SuperAdmin));
+    
+    // Manage master users
+    options.AddPolicy(AuthPolicies.MasterUserManagement, policy =>
+        policy.RequireRole(MasterRoles.SuperAdmin));
+});
+
+// ===== JWT Service =====
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+// ===== Auto-Migration & Seeding Services =====
+
+builder.Services.AddHostedService<MasterDatabaseSeeder>();  // Seeds master DB with roles + admin
+builder.Services.AddHostedService<TenantDatabaseMigrator>(); // Migrates tenant DBs
+
+// ===== Application Services =====
+
+builder.Services.AddScoped<ITenantManagementService, TenantManagementService>();
+builder.Services.AddScoped<ITenantAuthService, TenantAuthService>();
+
+// Repositories
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IClassRepository, NanoKids.Infrastructure.Repositories.ClassRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IBranchRepository, NanoKids.Infrastructure.Repositories.BranchRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.ITenantSettingsRepository, NanoKids.Infrastructure.Repositories.TenantSettingsRepository>();
+
+// Class management handlers
+builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Classes.Commands.CreateClassCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Classes.Commands.UpdateClassCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Classes.Commands.DeleteClassCommandHandler>();
+
+// Branch management handlers
+builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetUserBranchesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Branches.Commands.CreateBranchCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Branches.Commands.UpdateBranchCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Branches.Commands.DeleteBranchCommandHandler>();
+
+// ===== Validation =====
+
+builder.Services.AddValidatorsFromAssemblyContaining<NanoKids.Application.Tenants.Validators.CreateTenantRequestValidator>();
+builder.Services.AddFluentValidationAutoValidation();
+
+// ===== CORS Configuration =====
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+// ===== API Configuration =====
+
+builder.Services.AddControllers();
+
+// ===== Swagger/OpenAPI with JWT Auth =====
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "NanoKids API",
+        Version = "v1",
+        Description = "Multi-tenant SaaS API for kindergartens and nurseries"
+    });
+
+    // JWT Bearer authentication
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token. Example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    });
+
+    // X-Tenant header for tenant identification
+    options.AddSecurityDefinition("X-Tenant", new OpenApiSecurityScheme
+    {
+        Name = "X-Tenant",
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Tenant identifier (subdomain). Example: demo, happykids"
+    });
+
+    // Apply security requirements to endpoints with [Authorize] attribute
+    //options.OperationFilter<SecurityRequirementsOperationFilter>();
+
+        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+
+    {
+
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+
+        [new OpenApiSecuritySchemeReference("X-Tenant", document)] = []
+
+    });
+});
+
+var app = builder.Build();
+
+// ===== Middleware Pipeline =====
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "NanoKids API v1");
+        options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+        options.EnablePersistAuthorization();
+    });
+}
+
+app.UseHttpsRedirection();
+
+// CORS - MUST be before authentication/authorization
+app.UseCors();
+
+// Multi-tenant middleware - MUST be before UseAuthentication/UseAuthorization
+app.UseMultiTenant();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Populate current context services (User, Tenant, Branch) - MUST be after authentication
+app.UseMiddleware<CurrentContextMiddleware>();
+
+app.MapControllers();
+
+app.Run();

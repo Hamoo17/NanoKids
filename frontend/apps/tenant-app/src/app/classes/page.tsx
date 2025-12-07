@@ -1,0 +1,500 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Plus, Search, RefreshCw, Pencil, Trash2, School } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useApiClient } from '@/lib/api-client';
+import { BranchSelector } from '@/components/BranchSelector';
+import type { ClassDto, CreateClassDto, UpdateClassDto } from '@nanokids/api-client';
+
+const AGE_GROUPS = [
+  { value: 'Infant', label: 'Infant (0-1 years)' },
+  { value: 'Toddler', label: 'Toddler (1-2 years)' },
+  { value: 'PreSchool', label: 'PreSchool (2-4 years)' },
+  { value: 'Kindergarten', label: 'Kindergarten (4-6 years)' },
+];
+
+interface ClassFormData {
+  name: string;
+  description: string;
+  capacity: number;
+  ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+  branchId: string;
+  teacherId: string;
+  isActive: boolean;
+}
+
+export default function ClassesPage() {
+  const apiClient = useApiClient();
+  const [classes, setClasses] = useState<ClassDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterActive, setFilterActive] = useState<boolean | ''>('');
+  
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingClass, setEditingClass] = useState<ClassDto | null>(null);
+  const [formData, setFormData] = useState<ClassFormData>({
+    name: '',
+    description: '',
+    capacity: 20,
+    ageGroup: 'PreSchool',
+    branchId: '',
+    teacherId: '',
+    isActive: true,
+  });
+  const [formErrors, setFormErrors] = useState<Partial<Record<keyof ClassFormData, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadClasses = async () => {
+    try {
+      setLoading(true);
+      const result = await apiClient.classes.getClasses({
+        pageNumber: page + 1,
+        pageSize: rowsPerPage,
+        searchTerm: searchTerm || undefined,
+        isActive: filterActive === '' ? undefined : filterActive,
+      });
+
+      if (result.success && result.data) {
+        setClasses(result.data.items);
+        setTotalCount(result.data.totalCount);
+      }
+    } catch (error) {
+      console.error('Failed to load classes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadClasses();
+  }, [page, rowsPerPage, searchTerm, filterActive]);
+
+  const handleChangePage = (_event: unknown, newPage: number) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  const handleOpenDialog = (classItem?: ClassDto) => {
+    if (classItem) {
+      setEditingClass(classItem);
+      setFormData({
+        name: classItem.name,
+        description: classItem.description || '',
+        capacity: classItem.capacity,
+        ageGroup: classItem.ageGroup as any,
+        branchId: classItem.branchId,
+        teacherId: classItem.teacherId || '',
+        isActive: classItem.isActive,
+      });
+    } else {
+      setEditingClass(null);
+      setFormData({
+        name: '',
+        description: '',
+        capacity: 20,
+        ageGroup: 'PreSchool',
+        branchId: '',
+        teacherId: '',
+        isActive: true,
+      });
+    }
+    setFormErrors({});
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+    setEditingClass(null);
+    setFormErrors({});
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Partial<Record<keyof ClassFormData, string>> = {};
+
+    if (!formData.name.trim()) {
+      errors.name = 'Class name is required';
+    } else if (formData.name.length > 128) {
+      errors.name = 'Class name cannot exceed 128 characters';
+    }
+
+    if (formData.description && formData.description.length > 512) {
+      errors.description = 'Description cannot exceed 512 characters';
+    }
+
+    if (formData.capacity < 1) {
+      errors.capacity = 'Capacity must be at least 1';
+    } else if (formData.capacity > 100) {
+      errors.capacity = 'Capacity cannot exceed 100';
+    }
+
+    if (!formData.branchId) {
+      errors.branchId = 'Branch is required';
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+
+    try {
+      setSubmitting(true);
+
+      if (editingClass) {
+        const updateData: UpdateClassDto = {
+          name: formData.name,
+          description: formData.description || undefined,
+          capacity: formData.capacity,
+          ageGroup: formData.ageGroup,
+          teacherId: formData.teacherId || undefined,
+          isActive: formData.isActive,
+        };
+
+        const result = await apiClient.classes.updateClass(editingClass.id, updateData);
+        
+        if (result.success) {
+          await loadClasses();
+          handleCloseDialog();
+        } else {
+          alert(result.error || 'Failed to update class');
+        }
+      } else {
+        const createData: CreateClassDto = {
+          name: formData.name,
+          description: formData.description || undefined,
+          capacity: formData.capacity,
+          ageGroup: formData.ageGroup,
+          branchId: formData.branchId,
+          teacherId: formData.teacherId || undefined,
+          isActive: formData.isActive,
+        };
+
+        const result = await apiClient.classes.createClass(createData);
+        
+        if (result.success) {
+          await loadClasses();
+          handleCloseDialog();
+        } else {
+          if (result.validationErrors) {
+            alert(result.validationErrors.join('\n'));
+          } else {
+            alert(result.error || 'Failed to create class');
+          }
+        }
+      }
+    } catch (error: any) {
+      console.error('Failed to save class:', error);
+      alert(error?.error || 'An error occurred while saving the class');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (classItem: ClassDto) => {
+    if (!confirm(`Are you sure you want to delete the class "${classItem.name}"?`)) {
+      return;
+    }
+
+    try {
+      const result = await apiClient.classes.deleteClass(classItem.id);
+      
+      if (result.success) {
+        await loadClasses();
+      } else {
+        alert(result.error || 'Failed to delete class');
+      }
+    } catch (error: any) {
+      console.error('Failed to delete class:', error);
+      alert(error?.error || 'An error occurred while deleting the class');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <School className="h-8 w-8 text-green-600" />
+          <h1 className="text-3xl font-bold text-gray-900">Classes</h1>
+        </div>
+        <Button onClick={() => handleOpenDialog()}>
+          <Plus className="mr-2 h-4 w-4" />
+          Add Class
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="md:col-span-2">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Search classes..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <div>
+              <Select value={filterActive === '' ? 'all' : String(filterActive)} onValueChange={(value) => setFilterActive(value === 'all' ? '' : value === 'true')}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="true">Active</SelectItem>
+                  <SelectItem value="false">Inactive</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="outline" size="icon" onClick={loadClasses} disabled={loading}>
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Table */}
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Age Group</TableHead>
+                <TableHead className="text-center">Capacity</TableHead>
+                <TableHead className="text-center">Students</TableHead>
+                <TableHead>Teacher</TableHead>
+                <TableHead>Branch</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8">
+                    Loading...
+                  </TableCell>
+                </TableRow>
+              ) : classes.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                    No classes found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                classes.map((classItem) => (
+                  <TableRow key={classItem.id}>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{classItem.name}</p>
+                        {classItem.description && (
+                          <p className="text-sm text-gray-500">{classItem.description}</p>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>{classItem.ageGroup}</TableCell>
+                    <TableCell className="text-center">{classItem.capacity}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={classItem.studentCount >= classItem.capacity ? 'destructive' : 'secondary'}>
+                        {classItem.studentCount}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {classItem.teacherName || <span className="text-gray-500">No teacher</span>}
+                    </TableCell>
+                    <TableCell>{classItem.branchName}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={classItem.isActive ? 'default' : 'secondary'}>
+                        {classItem.isActive ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => handleOpenDialog(classItem)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(classItem)}>
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+          
+          {/* Pagination */}
+          <div className="flex items-center justify-between px-6 py-4 border-t">
+            <div className="text-sm text-gray-500">
+              Showing {page * rowsPerPage + 1} to {Math.min((page + 1) * rowsPerPage, totalCount)} of {totalCount} results
+            </div>
+            <div className="flex items-center gap-2">
+              <Select value={String(rowsPerPage)} onValueChange={(value) => { setRowsPerPage(parseInt(value)); setPage(0); }}>
+                <SelectTrigger className="w-[100px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5">5 per page</SelectItem>
+                  <SelectItem value="10">10 per page</SelectItem>
+                  <SelectItem value="25">25 per page</SelectItem>
+                  <SelectItem value="50">50 per page</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="flex gap-1">
+                <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>
+                  First
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>
+                  Previous
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>
+                  Next
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>
+                  Last
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Create/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>{editingClass ? 'Edit Class' : 'Create New Class'}</DialogTitle>
+          </DialogHeader>
+          
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Class Name *</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className={formErrors.name ? 'border-red-500' : ''}
+              />
+              {formErrors.name && <p className="text-sm text-red-500">{formErrors.name}</p>}
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="description">Description</Label>
+              <Input
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                className={formErrors.description ? 'border-red-500' : ''}
+              />
+              {formErrors.description && <p className="text-sm text-red-500">{formErrors.description}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="ageGroup">Age Group *</Label>
+                <Select value={formData.ageGroup} onValueChange={(value) => setFormData({ ...formData, ageGroup: value as any })}>
+                  <SelectTrigger className={formErrors.ageGroup ? 'border-red-500' : ''}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AGE_GROUPS.map((group) => (
+                      <SelectItem key={group.value} value={group.value}>
+                        {group.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.ageGroup && <p className="text-sm text-red-500">{formErrors.ageGroup}</p>}
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="capacity">Capacity *</Label>
+                <Input
+                  id="capacity"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={formData.capacity}
+                  onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
+                  className={formErrors.capacity ? 'border-red-500' : ''}
+                />
+                {formErrors.capacity && <p className="text-sm text-red-500">{formErrors.capacity}</p>}
+              </div>
+            </div>
+
+            {!editingClass && (
+              <div className="grid gap-2">
+                <Label htmlFor="branchId">Branch *</Label>
+                <BranchSelector
+                  value={formData.branchId}
+                  onChange={(value) => setFormData({ ...formData, branchId: value })}
+                  className={formErrors.branchId ? 'border-red-500' : ''}
+                />
+                {formErrors.branchId && (
+                  <p className="text-sm text-red-500">{formErrors.branchId}</p>
+                )}
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <Label htmlFor="teacherId">Teacher ID</Label>
+              <Input
+                id="teacherId"
+                value={formData.teacherId}
+                onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
+              />
+              <p className="text-sm text-gray-500">Optional - Assign a teacher to this class</p>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="isActive">Status</Label>
+              <Select value={String(formData.isActive)} onValueChange={(value) => setFormData({ ...formData, isActive: value === 'true' })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="true">Active</SelectItem>
+                  <SelectItem value="false">Inactive</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting ? 'Saving...' : editingClass ? 'Update' : 'Create'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

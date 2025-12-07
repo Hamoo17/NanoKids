@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="NanoKids.Application/NanoKids.Application.csproj" />
+  <Project Path="NanoKids.Core/NanoKids.Core.csproj" />
+  <Project Path="NanoKids.Infrastructure/NanoKids.Infrastructure.csproj" />
+  <Project Path="NanoKids/NanoKids.Api.csproj" />
+</Solution>

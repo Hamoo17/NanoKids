@@ -1,0 +1,6 @@
+@NanoKids_HostAddress = http://localhost:5072
+
+GET {{NanoKids_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
