@@ -181,18 +181,9 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins(
-                "http://localhost:3001",
-                "http://localhost:3002",
-                "http://demo.localhost:3001",
-                "http://demo.localhost:3002",
-                "http://*.localhost:3001",
-                "http://*.localhost:3002"
-              )
-              .SetIsOriginAllowedToAllowWildcardSubdomains()
+        policy.AllowAnyOrigin()
               .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
+              .AllowAnyHeader();
     });
 });
 
@@ -261,11 +252,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// CORS - MUST be FIRST, before HttpsRedirection
-app.UseCors();
+//app.UseHttpsRedirection();
 
-// HTTPS Redirection - After CORS to avoid preflight redirect issues
-app.UseHttpsRedirection();
+// CORS - MUST be before authentication/authorization
+app.UseCors();
 
 // Multi-tenant middleware - MUST be before UseAuthentication/UseAuthorization
 app.UseMultiTenant();
