@@ -12,12 +12,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [hasTenantFromSubdomain, setHasTenantFromSubdomain] = useState(false);
 
   useEffect(() => {
     // Auto-populate tenant ID from subdomain
     const subdomainTenant = getTenantIdFromSubdomain();
     if (subdomainTenant) {
       setTenantId(subdomainTenant);
+      setHasTenantFromSubdomain(true);
     }
   }, []);
 
@@ -86,7 +88,7 @@ export default function LoginPage() {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
-            {!getTenantIdFromSubdomain() && (
+            {!hasTenantFromSubdomain && (
               <div>
                 <label htmlFor="tenant-id" className="block text-sm font-medium text-gray-700">
                   Tenant ID
