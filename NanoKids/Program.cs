@@ -189,7 +189,12 @@ builder.Services.AddCors(options =>
 
 // ===== API Configuration =====
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // Use string enum converter for JSON serialization
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 
 // ===== Swagger/OpenAPI with JWT Auth =====
 

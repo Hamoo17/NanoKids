@@ -40,6 +40,7 @@ export default function ClassesPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterActive, setFilterActive] = useState<boolean | ''>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('');
   
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -64,6 +65,7 @@ export default function ClassesPage() {
         pageSize: rowsPerPage,
         searchTerm: searchTerm || undefined,
         isActive: filterActive === '' ? undefined : filterActive,
+        branchId: (filterBranchId && filterBranchId !== '__all__') ? filterBranchId : undefined,
       });
 
       if (result.success && result.data) {
@@ -79,7 +81,7 @@ export default function ClassesPage() {
 
   useEffect(() => {
     loadClasses();
-  }, [page, rowsPerPage, searchTerm, filterActive]);
+  }, [page, rowsPerPage, searchTerm, filterActive, filterBranchId]);
 
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -243,7 +245,7 @@ export default function ClassesPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="md:col-span-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -254,6 +256,14 @@ export default function ClassesPage() {
                   className="pl-10"
                 />
               </div>
+            </div>
+            <div>
+              <BranchSelector
+                value={filterBranchId}
+                onChange={(value) => setFilterBranchId(value)}
+                allowAll={true}
+                placeholder="All Branches"
+              />
             </div>
             <div>
               <Select value={filterActive === '' ? 'all' : String(filterActive)} onValueChange={(value) => setFilterActive(value === 'all' ? '' : value === 'true')}>

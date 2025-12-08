@@ -13,10 +13,22 @@ import { useApiClient } from '@/lib/api-client';
 import type { BranchDto } from '@nanokids/api-client';
 
 interface BranchSelectorProps {
+  value?: string;
+  onChange?: (branchId: string) => void;
   onBranchChange?: (branchId: string | null) => void;
+  allowAll?: boolean;
+  placeholder?: string;
+  className?: string;
 }
 
-export function BranchSelector({ onBranchChange }: BranchSelectorProps) {
+export function BranchSelector({ 
+  value, 
+  onChange, 
+  onBranchChange, 
+  allowAll = false, 
+  placeholder = 'Select branch',
+  className 
+}: BranchSelectorProps) {
   const apiClient = useApiClient();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>('');
@@ -26,6 +38,12 @@ export function BranchSelector({ onBranchChange }: BranchSelectorProps) {
   useEffect(() => {
     loadBranches();
   }, []);
+
+  useEffect(() => {
+    if (value !== undefined && value !== '') {
+      setSelectedBranch(value);
+    }
+  }, [value]);
 
   const loadBranches = async () => {
     try {
@@ -37,26 +55,34 @@ export function BranchSelector({ onBranchChange }: BranchSelectorProps) {
       if (result.success && result.data) {
         setBranches(result.data);
 
-        // Get user from localStorage to check if they have a default branch
-        const userStr = localStorage.getItem('tenant_user');
-        if (userStr) {
-          const user = JSON.parse(userStr);
+        // Only auto-select if value is not provided (uncontrolled mode)
+        if (value === undefined || value === '') {
+          // Get user from localStorage to check if they have a default branch
+          const userStr = localStorage.getItem('tenant_user');
+          let autoSelectedBranchId: string | null = null;
           
-          // If user has a branchId, select it by default
-          if (user.branchId) {
-            setSelectedBranch(user.branchId);
-            localStorage.setItem('selected_branch_id', user.branchId);
+          if (userStr) {
+            const user = JSON.parse(userStr);
+            
+            // If user has a branchId, select it by default
+            if (user.branchId) {
+              autoSelectedBranchId = user.branchId;
+            } else if (result.data.length > 0) {
+              // If user is tenant admin (no branchId), select first branch
+              autoSelectedBranchId = result.data[0].id;
+            }
           } else if (result.data.length > 0) {
-            // If user is tenant admin (no branchId), select first branch or "all"
-            const firstBranchId = result.data[0].id;
-            setSelectedBranch(firstBranchId);
-            localStorage.setItem('selected_branch_id', firstBranchId);
+            // Fallback: select first branch
+            autoSelectedBranchId = result.data[0].id;
           }
-        } else if (result.data.length > 0) {
-          // Fallback: select first branch
-          const firstBranchId = result.data[0].id;
-          setSelectedBranch(firstBranchId);
-          localStorage.setItem('selected_branch_id', firstBranchId);
+
+          if (autoSelectedBranchId) {
+            setSelectedBranch(autoSelectedBranchId);
+            localStorage.setItem('selected_branch_id', autoSelectedBranchId);
+            // Notify parent component of auto-selection
+            onChange?.(autoSelectedBranchId);
+            onBranchChange?.(autoSelectedBranchId);
+          }
         }
       } else {
         setError(result.error || 'Failed to load branches');
@@ -69,10 +95,17 @@ export function BranchSelector({ onBranchChange }: BranchSelectorProps) {
     }
   };
 
-  const handleBranchChange = (value: string) => {
-    setSelectedBranch(value);
-    localStorage.setItem('selected_branch_id', value);
-    onBranchChange?.(value);
+  const handleBranchChange = (newValue: string) => {
+    setSelectedBranch(newValue);
+    
+    // Only update localStorage if not controlled by parent
+    if (value === undefined) {
+      localStorage.setItem('selected_branch_id', newValue);
+    }
+    
+    // Call both callbacks for backward compatibility
+    onChange?.(newValue);
+    onBranchChange?.(newValue);
   };
 
   if (loading) {
@@ -107,14 +140,19 @@ export function BranchSelector({ onBranchChange }: BranchSelectorProps) {
     );
   }
 
+  const selectValue = selectedBranch || (allowAll ? '__all__' : undefined);
+
   return (
     <div className="flex items-center gap-2">
-      <Building2 className="h-4 w-4 text-gray-600" />
-      <Select value={selectedBranch} onValueChange={handleBranchChange}>
-        <SelectTrigger className="w-[200px] h-9">
-          <SelectValue placeholder="Select branch" />
+      {!className && <Building2 className="h-4 w-4 text-gray-600" />}
+      <Select value={selectValue} onValueChange={handleBranchChange}>
+        <SelectTrigger className={className || "w-[200px] h-9"}>
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
+          {allowAll && (
+            <SelectItem value="__all__">All Branches</SelectItem>
+          )}
           {branches.map((branch) => (
             <SelectItem key={branch.id} value={branch.id}>
               {branch.name}
