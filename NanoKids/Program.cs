@@ -154,6 +154,8 @@ builder.Services.AddScoped<ITenantAuthService, TenantAuthService>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IClassRepository, NanoKids.Infrastructure.Repositories.ClassRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IBranchRepository, NanoKids.Infrastructure.Repositories.BranchRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.ITenantSettingsRepository, NanoKids.Infrastructure.Repositories.TenantSettingsRepository>();
+builder.Services.AddScoped<NanoKids.Application.Plans.Queries.IPlanRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
+builder.Services.AddScoped<NanoKids.Application.Plans.Commands.IPlanWriteRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 
 // Class management handlers
 builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassesQueryHandler>();
@@ -169,6 +171,27 @@ builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetUserBranches
 builder.Services.AddScoped<NanoKids.Application.Branches.Commands.CreateBranchCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Branches.Commands.UpdateBranchCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Branches.Commands.DeleteBranchCommandHandler>();
+
+// Plan management handlers
+builder.Services.AddScoped<NanoKids.Application.Plans.Queries.GetPlansQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Plans.Commands.CreatePlanCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Plans.Commands.UpdatePlanCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Plans.Commands.DeletePlanCommandHandler>();
+
+// Subscription repositories and handlers
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Queries.ISubscriptionRepository, NanoKids.Infrastructure.Repositories.SubscriptionRepository>();
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Commands.ISubscriptionWriteRepository, NanoKids.Infrastructure.Repositories.SubscriptionRepository>();
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Queries.GetSubscriptionsQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Commands.CreateSubscriptionCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Commands.UpdateSubscriptionCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Subscriptions.Commands.CancelSubscriptionCommandHandler>();
+
+// Landing page repository and handler
+builder.Services.AddScoped<NanoKids.Application.Landing.Queries.ILandingContentRepository, NanoKids.Infrastructure.Repositories.LandingContentRepository>();
+builder.Services.AddScoped<NanoKids.Application.Landing.Queries.GetLandingContentQueryHandler>();
+
+// SaaS Platform seeder
+builder.Services.AddScoped<SaasPlatformSeeder>();
 
 // ===== Validation =====
 
@@ -272,5 +295,20 @@ app.UseAuthorization();
 app.UseMiddleware<CurrentContextMiddleware>();
 
 app.MapControllers();
+
+// ===== Seed SaaS Platform Data (Plans & Landing Content) =====
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<SaasPlatformSeeder>();
+        await seeder.SeedAsync();
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Could not seed SaaS platform data. This is expected if migrations haven't been run yet.");
+    }
+}
 
 app.Run();
