@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 
 export function Navbar() {
@@ -13,10 +14,20 @@ export function Navbar() {
         <div className="flex justify-between items-center h-16 sm:h-20">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-blue-400 rounded-xl flex items-center justify-center">
-              <span className="text-white font-heading font-extrabold text-xl">N</span>
-            </div>
-            <span className="font-heading font-extrabold text-2xl text-gray-800">NanoKids</span>
+            <Image 
+              src="/Logo_Icon_Only.png" 
+              alt="NanoKids Icon" 
+              width={40} 
+              height={40} 
+              className="w-10 h-10"
+            />
+            <Image 
+              src="/Logo_Text_Only.png" 
+              alt="NanoKids" 
+              width={120} 
+              height={32} 
+              className="h-8 w-auto hidden sm:block"
+            />
           </Link>
 
           {/* Desktop Navigation */}
