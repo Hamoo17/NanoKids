@@ -101,9 +101,17 @@ jobs:
         
       - name: Deploy Master Console
         run: |
-          rm -rf /home/nanokids-console/htdocs/console.nanokids.online/*
-          cp -r frontend/apps/master-console/out/* /home/nanokids-console/htdocs/console.nanokids.online/
-          echo "Master Console deployed to /home/nanokids-console/htdocs/console.nanokids.online"
+          rm -rf /home/nanokids-console/master-console
+          cp -r frontend/apps/master-console /home/nanokids-console/master-console
+          cd /home/nanokids-console/master-console
+          if pm2 describe master-console > /dev/null 2>&1; then
+            echo "Restarting Master Console..."
+            pm2 restart master-console
+          else
+            echo "Starting Master Console..."
+            pm2 start npm --name master-console -- start -- -p 3001
+            pm2 save
+          fi
         shell: bash
         
       # Build Tenant Application
@@ -113,9 +121,17 @@ jobs:
         
       - name: Deploy Tenant Application
         run: |
-          rm -rf /home/nanokids-all/htdocs/all.nanokids.online/*
-          cp -r frontend/apps/tenant-app/out/* /home/nanokids-all/htdocs/all.nanokids.online/
-          echo "Tenant Application deployed to /home/nanokids-all/htdocs/all.nanokids.online"
+          rm -rf /home/nanokids-all/tenant-app
+          cp -r frontend/apps/tenant-app /home/nanokids-all/tenant-app
+          cd /home/nanokids-all/tenant-app
+          if pm2 describe tenant-app > /dev/null 2>&1; then
+            echo "Restarting Tenant Application..."
+            pm2 restart tenant-app
+          else
+            echo "Starting Tenant Application..."
+            pm2 start npm --name tenant-app -- start -- -p 3002
+            pm2 save
+          fi
         shell: bash
         
       # Build Landing Page
