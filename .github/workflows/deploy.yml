@@ -137,6 +137,8 @@ jobs:
       # Build Landing Page
       - name: Build Landing Page
         working-directory: ./frontend
+        env:
+          NODE_TLS_REJECT_UNAUTHORIZED: '0'
         run: pnpm build:landing
         
       - name: Deploy Landing Page
