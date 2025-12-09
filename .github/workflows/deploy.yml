@@ -1,0 +1,105 @@
+name: Deploy NanoKids Applications
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      # ===== Backend Deployment =====
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          
+      - name: Restore backend dependencies
+        run: dotnet restore NanoKids.slnx
+        
+      - name: Build backend
+        run: dotnet build NanoKids.slnx --configuration Release --no-restore
+        
+      - name: Publish backend
+        run: dotnet publish NanoKids/NanoKids.Api.csproj --configuration Release --output /home/nanokids-api/App --no-build
+        
+      - name: Restart backend with PM2
+        run: |
+          cd /home/nanokids-api/App
+          if pm2 describe nanokids-api > /dev/null 2>&1; then
+            echo "Restarting existing nanokids-api process..."
+            pm2 restart nanokids-api
+          else
+            echo "Starting new nanokids-api process..."
+            pm2 start dotnet --name nanokids-api -- NanoKids.Api.dll
+            pm2 save
+          fi
+        shell: bash
+        
+      # ===== Frontend Deployment =====
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 8
+          
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: pnpm install --frozen-lockfile
+        
+      # Build Master Console
+      - name: Build Master Console
+        working-directory: ./frontend
+        run: pnpm build --filter @nanokids/console
+        
+      - name: Deploy Master Console
+        run: |
+          rm -rf /home/nanokids-console/htdocs/console.nanokids.online/*
+          cp -r frontend/apps/master-console/out/* /home/nanokids-console/htdocs/console.nanokids.online/
+          echo "Master Console deployed to /home/nanokids-console/htdocs/console.nanokids.online"
+        shell: bash
+        
+      # Build Tenant Application
+      - name: Build Tenant Application
+        working-directory: ./frontend
+        run: pnpm build --filter @nanokids/tenant-app
+        
+      - name: Deploy Tenant Application
+        run: |
+          rm -rf /home/nanokids-all/htdocs/all.nanokids.online/*
+          cp -r frontend/apps/tenant-app/out/* /home/nanokids-all/htdocs/all.nanokids.online/
+          echo "Tenant Application deployed to /home/nanokids-all/htdocs/all.nanokids.online"
+        shell: bash
+        
+      # Build Landing Page
+      - name: Build Landing Page
+        working-directory: ./frontend
+        run: pnpm build --filter @nanokids/landing
+        
+      - name: Deploy Landing Page
+        run: |
+          rm -rf /home/nanokids/htdocs/nanokids.online/*
+          cp -r frontend/apps/landing-page/out/* /home/nanokids/htdocs/nanokids.online/
+          echo "Landing Page deployed to /home/nanokids/htdocs/nanokids.online"
+        shell: bash
+        
+      - name: Deployment Summary
+        run: |
+          echo "=========================================="
+          echo "🚀 Deployment completed successfully!"
+          echo "=========================================="
+          echo "✅ Backend API: /home/nanokids-api/App"
+          echo "✅ Master Console: /home/nanokids-console/htdocs/console.nanokids.online"
+          echo "✅ Tenant App: /home/nanokids-all/htdocs/all.nanokids.online"
+          echo "✅ Landing Page: /home/nanokids/htdocs/nanokids.online"
+          echo "=========================================="
+        shell: bash
