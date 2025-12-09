@@ -214,6 +214,7 @@ publish/
 *.snupkg
 **/packages/*
 !**/packages/build/
+!frontend/packages/**
 
 # Windows Azure Build Output
 csx/
