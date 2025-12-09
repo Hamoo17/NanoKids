@@ -101,8 +101,21 @@ jobs:
         
       - name: Deploy Master Console
         run: |
+          # Deploy built app
           rm -rf /home/nanokids-console/master-console
-          cp -r frontend/apps/master-console /home/nanokids-console/master-console
+          mkdir -p /home/nanokids-console/master-console
+          cp -r frontend/apps/master-console/.next /home/nanokids-console/master-console/
+          cp -r frontend/apps/master-console/public /home/nanokids-console/master-console/ 2>/dev/null || true
+          cp frontend/apps/master-console/package.json /home/nanokids-console/master-console/
+          cp frontend/apps/master-console/next.config.ts /home/nanokids-console/master-console/
+          
+          # Copy shared node_modules (Next.js dependencies)
+          mkdir -p /home/nanokids-console/master-console/node_modules
+          cp -r frontend/node_modules/next /home/nanokids-console/master-console/node_modules/
+          cp -r frontend/node_modules/react /home/nanokids-console/master-console/node_modules/
+          cp -r frontend/node_modules/react-dom /home/nanokids-console/master-console/node_modules/
+          
+          # Restart PM2 process
           cd /home/nanokids-console/master-console
           if pm2 describe master-console > /dev/null 2>&1; then
             echo "Restarting Master Console..."
@@ -121,8 +134,21 @@ jobs:
         
       - name: Deploy Tenant Application
         run: |
+          # Deploy built app
           rm -rf /home/nanokids-all/tenant-app
-          cp -r frontend/apps/tenant-app /home/nanokids-all/tenant-app
+          mkdir -p /home/nanokids-all/tenant-app
+          cp -r frontend/apps/tenant-app/.next /home/nanokids-all/tenant-app/
+          cp -r frontend/apps/tenant-app/public /home/nanokids-all/tenant-app/ 2>/dev/null || true
+          cp frontend/apps/tenant-app/package.json /home/nanokids-all/tenant-app/
+          cp frontend/apps/tenant-app/next.config.ts /home/nanokids-all/tenant-app/
+          
+          # Copy shared node_modules (Next.js dependencies)
+          mkdir -p /home/nanokids-all/tenant-app/node_modules
+          cp -r frontend/node_modules/next /home/nanokids-all/tenant-app/node_modules/
+          cp -r frontend/node_modules/react /home/nanokids-all/tenant-app/node_modules/
+          cp -r frontend/node_modules/react-dom /home/nanokids-all/tenant-app/node_modules/
+          
+          # Restart PM2 process
           cd /home/nanokids-all/tenant-app
           if pm2 describe tenant-app > /dev/null 2>&1; then
             echo "Restarting Tenant Application..."
