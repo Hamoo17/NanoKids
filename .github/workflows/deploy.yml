@@ -59,7 +59,7 @@ jobs:
       # Build Master Console
       - name: Build Master Console
         working-directory: ./frontend
-        run: pnpm build --filter @nanokids/console
+        run: pnpm build:console
         
       - name: Deploy Master Console
         run: |
@@ -71,7 +71,7 @@ jobs:
       # Build Tenant Application
       - name: Build Tenant Application
         working-directory: ./frontend
-        run: pnpm build --filter @nanokids/tenant-app
+        run: pnpm build:tenant
         
       - name: Deploy Tenant Application
         run: |
@@ -83,7 +83,7 @@ jobs:
       # Build Landing Page
       - name: Build Landing Page
         working-directory: ./frontend
-        run: pnpm build --filter @nanokids/landing
+        run: pnpm build:landing
         
       - name: Deploy Landing Page
         run: |
