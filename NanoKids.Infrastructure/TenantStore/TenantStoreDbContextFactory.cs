@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace NanoKids.Infrastructure.TenantStore;
 
@@ -12,9 +13,15 @@ public class TenantStoreDbContextFactory : IDesignTimeDbContextFactory<TenantSto
     {
         var optionsBuilder = new DbContextOptionsBuilder<TenantStoreDbContext>();
         
-        // Use a connection string from environment or default localhost
-        var connectionString = Environment.GetEnvironmentVariable("TENANT_STORE_CONNECTION_STRING")
-            ?? "Host=localhost;Port=5432;Database=NanoKids_TenantStore;Username=postgres;Password=spostgres";
+        // Load configuration from appsettings.json
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(Path.Combine(Directory.GetCurrentDirectory(), "..", "NanoKids"))
+            .AddJsonFile("appsettings.json", optional: false)
+            .AddEnvironmentVariables()
+            .Build();
+        
+        var connectionString = configuration.GetConnectionString("TenantStore")
+            ?? throw new InvalidOperationException("TenantStore connection string is not configured");
         
         optionsBuilder.UseNpgsql(connectionString);
         

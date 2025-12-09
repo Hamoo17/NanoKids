@@ -363,8 +363,8 @@ public class TenantManagementService : ITenantManagementService
     private string GenerateConnectionString(string identifier)
     {
         // Get base connection string template from config
-        var baseConnectionString = _configuration.GetConnectionString("TenantStore") 
-            ?? "Host=localhost;Port=5432;Username=postgres;Password=spostgres";
+        var baseConnectionString = _configuration.GetConnectionString("TenantTemplate") 
+            ?? throw new InvalidOperationException("TenantTemplate connection string is not configured");
         
         // Replace database name
         var dbName = $"NanoKids_Tenant_{identifier}";

@@ -1,0 +1,463 @@
+import { AxiosInstance } from 'axios';
+
+/**
+ * Standard API response wrapper for all endpoints.
+ */
+interface Result<T = void> {
+    success: boolean;
+    data?: T;
+    error?: string;
+    validationErrors?: string[];
+}
+/**
+ * Paginated result wrapper for list endpoints.
+ */
+interface PagedResult<T> {
+    items: T[];
+    pageNumber: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+}
+declare enum TenantStatus {
+    Active = 0,
+    Suspended = 1,
+    Cancelled = 2
+}
+type MasterRole = 'SuperAdmin' | 'CustomerServices';
+type TenantRole = 'TenantAdmin' | 'BranchManager' | 'Teacher' | 'Staff';
+interface LoginRequest {
+    email: string;
+    password: string;
+}
+interface LoginResponse {
+    token: string;
+    expiresAt: string;
+    user: UserInfo;
+}
+interface UserInfo {
+    id: string;
+    email: string;
+    firstName: string | null;
+    lastName: string | null;
+    roles: string[];
+}
+interface ChangePasswordRequest {
+    currentPassword: string;
+    newPassword: string;
+}
+interface CreateMasterUserRequest {
+    email: string;
+    password: string;
+    firstName: string | null;
+    lastName: string | null;
+    role: MasterRole;
+}
+interface MasterUserResponse {
+    id: string;
+    email: string;
+    firstName: string | null;
+    lastName: string | null;
+    isActive: boolean;
+    createdAt: string;
+    lastLoginAt: string | null;
+    roles: string[];
+}
+interface CreateTenantRequest {
+    identifier: string;
+    name: string;
+    adminEmail: string;
+    connectionString?: string;
+    planId?: string;
+    studentLimit?: number;
+    branchLimit?: number;
+}
+interface UpdateTenantRequest {
+    name?: string;
+    adminEmail?: string;
+    status?: TenantStatus;
+}
+interface TenantResponse {
+    id: string;
+    identifier: string;
+    name: string | null;
+    adminEmail: string | null;
+    status: TenantStatus;
+    createdAt: string;
+    hasDatabase: boolean;
+}
+interface TenantListItem {
+    id: string;
+    identifier: string;
+    name: string | null;
+    status: TenantStatus;
+    createdAt: string;
+}
+interface TenantStatsResponse {
+    totalTenants: number;
+    activeTenants: number;
+    suspendedTenants: number;
+    cancelledTenants: number;
+}
+interface TenantLoginRequest {
+    email: string;
+    password: string;
+}
+interface TenantLoginResponse {
+    token: string;
+    userId: string;
+    email: string;
+    fullName: string;
+    roles: string[];
+    branchId: string | null;
+    tenantId: string;
+    tenantName: string;
+}
+interface RegisterTenantUserRequest {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    roles: string[];
+    branchId: string | null;
+}
+interface ChangeTenantPasswordRequest {
+    currentPassword: string;
+    newPassword: string;
+}
+interface TenantUserResponse {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    roles: string[];
+    branchId: string | null;
+    isActive: boolean;
+    createdAt: string;
+}
+interface TenantUsersPagedResponse {
+    users: TenantUserResponse[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+}
+
+interface ApiClientConfig {
+    baseURL: string;
+    onUnauthorized?: () => void;
+    getToken?: () => string | null;
+    getTenantId?: () => string | null;
+}
+/**
+ * Base API client with axios configuration, interceptors, and error handling.
+ */
+declare class ApiClient {
+    protected client: AxiosInstance;
+    private config;
+    constructor(config: ApiClientConfig);
+    private setupInterceptors;
+    /**
+     * Update the base URL (useful for switching between local/production)
+     */
+    setBaseURL(baseURL: string): void;
+    /**
+     * Update token getter function
+     */
+    setTokenGetter(getToken: () => string | null): void;
+    /**
+     * Update tenant ID getter function
+     */
+    setTenantIdGetter(getTenantId: () => string | null): void;
+}
+
+/**
+ * Master authentication API service.
+ * Handles login, user management for SuperAdmin and CustomerServices.
+ */
+declare class MasterAuthService extends ApiClient {
+    /**
+     * Login as master user (SuperAdmin/CustomerServices).
+     */
+    login(request: LoginRequest): Promise<Result<LoginResponse>>;
+    /**
+     * Get current authenticated master user info.
+     */
+    getCurrentUser(): Promise<Result<UserInfo>>;
+    /**
+     * Change current user's password.
+     */
+    changePassword(request: ChangePasswordRequest): Promise<Result>;
+    /**
+     * Get all master users (SuperAdmin only).
+     */
+    getAllUsers(): Promise<Result<MasterUserResponse[]>>;
+    /**
+     * Create a new master user (SuperAdmin only).
+     */
+    createUser(request: CreateMasterUserRequest): Promise<Result<MasterUserResponse>>;
+    /**
+     * Activate a master user (SuperAdmin only).
+     */
+    activateUser(userId: string): Promise<Result>;
+    /**
+     * Deactivate a master user (SuperAdmin only).
+     */
+    deactivateUser(userId: string): Promise<Result>;
+}
+
+/**
+ * Tenant management API service.
+ * Handles CRUD operations for tenant lifecycle (SuperAdmin only).
+ */
+declare class TenantService extends ApiClient {
+    /**
+     * Get all tenants.
+     */
+    getAllTenants(): Promise<Result<TenantListItem[]>>;
+    /**
+     * Get tenant by ID.
+     */
+    getTenantById(id: string): Promise<Result<TenantResponse>>;
+    /**
+     * Get tenant by identifier (subdomain).
+     */
+    getTenantByIdentifier(identifier: string): Promise<Result<TenantResponse>>;
+    /**
+     * Get tenant statistics for dashboard.
+     */
+    getTenantStats(): Promise<Result<TenantStatsResponse>>;
+    /**
+     * Create a new tenant with database provisioning.
+     */
+    createTenant(request: CreateTenantRequest): Promise<Result<TenantResponse>>;
+    /**
+     * Update tenant details.
+     */
+    updateTenant(id: string, request: UpdateTenantRequest): Promise<Result<TenantResponse>>;
+    /**
+     * Activate a tenant.
+     */
+    activateTenant(id: string): Promise<Result>;
+    /**
+     * Suspend a tenant.
+     */
+    suspendTenant(id: string): Promise<Result>;
+    /**
+     * Cancel tenant subscription (data retained for grace period).
+     */
+    cancelTenant(id: string): Promise<Result>;
+    /**
+     * Permanently delete tenant and database.
+     * CAUTION: This action is irreversible!
+     */
+    deleteTenant(id: string): Promise<Result>;
+    /**
+     * Manually provision tenant database.
+     */
+    provisionTenantDatabase(id: string): Promise<Result>;
+}
+
+/**
+ * Tenant authentication API service.
+ * Handles login and user management within a specific tenant context.
+ * Requires X-Tenant header to be set.
+ */
+declare class TenantAuthService extends ApiClient {
+    /**
+     * Login as a tenant user.
+     * Requires X-Tenant header.
+     */
+    login(request: TenantLoginRequest): Promise<Result<TenantLoginResponse>>;
+    /**
+     * Get current authenticated tenant user info.
+     */
+    getCurrentUser(): Promise<Result<TenantUserResponse>>;
+    /**
+     * Get all tenant users (paginated).
+     * Requires TenantAdmin role.
+     */
+    getUsers(page?: number, pageSize?: number): Promise<Result<TenantUsersPagedResponse>>;
+    /**
+     * Register a new tenant user.
+     * Requires TenantAdmin role.
+     */
+    registerUser(request: RegisterTenantUserRequest): Promise<Result<TenantUserResponse>>;
+    /**
+     * Change user password.
+     * Users can change their own password, or TenantAdmin can change any password.
+     */
+    changePassword(userId: string, request: ChangeTenantPasswordRequest): Promise<Result<string>>;
+    /**
+     * Activate a tenant user.
+     * Requires TenantAdmin role.
+     */
+    activateUser(userId: string): Promise<Result<string>>;
+    /**
+     * Deactivate a tenant user.
+     * Requires TenantAdmin role.
+     */
+    deactivateUser(userId: string): Promise<Result<string>>;
+}
+
+interface ClassDto {
+    id: string;
+    name: string;
+    description?: string;
+    capacity: number;
+    ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+    isActive: boolean;
+    branchId: string;
+    branchName: string;
+    teacherId?: string;
+    teacherName?: string;
+    studentCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateClassDto {
+    name: string;
+    description?: string;
+    capacity: number;
+    ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+    branchId: string;
+    teacherId?: string;
+    isActive?: boolean;
+}
+interface UpdateClassDto {
+    name: string;
+    description?: string;
+    capacity: number;
+    ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+    teacherId?: string;
+    isActive: boolean;
+}
+interface GetClassesParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    teacherId?: string;
+    isActive?: boolean;
+    searchTerm?: string;
+}
+declare class ClassService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of classes with optional filters.
+     */
+    getClasses(params?: GetClassesParams): Promise<Result<PagedResult<ClassDto>>>;
+    /**
+     * Get a specific class by ID.
+     */
+    getClassById(id: string): Promise<Result<ClassDto>>;
+    /**
+     * Create a new class.
+     */
+    createClass(data: CreateClassDto): Promise<Result<ClassDto>>;
+    /**
+     * Update an existing class.
+     */
+    updateClass(id: string, data: UpdateClassDto): Promise<Result<ClassDto>>;
+    /**
+     * Delete a class (soft delete).
+     */
+    deleteClass(id: string): Promise<Result<void>>;
+}
+
+interface BranchDto {
+    id: string;
+    name: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    isActive: boolean;
+    createdAt: string;
+}
+interface GetBranchesParams {
+    pageNumber?: number;
+    pageSize?: number;
+    isActive?: boolean;
+    searchTerm?: string;
+}
+declare class BranchService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of branches with filters
+     */
+    getBranches(params?: GetBranchesParams): Promise<Result<PagedResult<BranchDto>>>;
+    /**
+     * Get branches accessible to the current user
+     * Returns all active branches for Tenant Admin, or user's assigned branch for others
+     */
+    getMyBranches(): Promise<Result<BranchDto[]>>;
+    /**
+     * Get branch by ID
+     */
+    getBranchById(id: string): Promise<Result<BranchDto>>;
+    /**
+     * Create a new branch
+     */
+    createBranch(dto: CreateBranchDto): Promise<Result<BranchDto>>;
+    /**
+     * Update an existing branch
+     */
+    updateBranch(id: string, dto: UpdateBranchDto): Promise<Result<BranchDto>>;
+    /**
+     * Delete a branch
+     */
+    deleteBranch(id: string): Promise<Result<boolean>>;
+}
+interface CreateBranchDto {
+    name: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    isActive?: boolean;
+}
+interface UpdateBranchDto {
+    name: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    isActive: boolean;
+}
+
+/**
+ * Main API client factory combining all services.
+ */
+declare class NanoKidsApiClient {
+    masterAuth: MasterAuthService;
+    tenants: TenantService;
+    tenantAuth: TenantAuthService;
+    classes: ClassService;
+    branches: BranchService;
+    constructor(config: ApiClientConfig);
+    /**
+     * Update base URL for all services.
+     */
+    setBaseURL(baseURL: string): void;
+    /**
+     * Update token getter for all services.
+     */
+    setTokenGetter(getToken: () => string | null): void;
+    /**
+     * Update tenant ID getter for all services.
+     */
+    setTenantIdGetter(getTenantId: () => string | null): void;
+}
+/**
+ * Create a new NanoKids API client with default configuration.
+ *
+ * @param config - Partial configuration for the API client
+ * @param config.baseURL - Backend API base URL. If not provided, uses NEXT_PUBLIC_API_URL or defaults to localhost
+ * @param config.getToken - Function to retrieve authentication token
+ * @param config.getTenantId - Function to retrieve tenant ID (for X-Tenant header)
+ * @param tenantId - Static tenant ID (alternative to getTenantId function)
+ */
+declare function createApiClient(config?: Partial<ApiClientConfig> & {
+    tenantId?: string;
+}): NanoKidsApiClient;
+
+export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateClassDto, type CreateMasterUserRequest, type CreateTenantRequest, type GetBranchesParams, type GetClassesParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateClassDto, type UpdateTenantRequest, type UserInfo, createApiClient };

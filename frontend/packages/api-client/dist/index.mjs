@@ -1,0 +1,463 @@
+import axios from 'axios';
+
+// src/types.ts
+var TenantStatus = /* @__PURE__ */ ((TenantStatus2) => {
+  TenantStatus2[TenantStatus2["Active"] = 0] = "Active";
+  TenantStatus2[TenantStatus2["Suspended"] = 1] = "Suspended";
+  TenantStatus2[TenantStatus2["Cancelled"] = 2] = "Cancelled";
+  return TenantStatus2;
+})(TenantStatus || {});
+var ApiClient = class {
+  constructor(config) {
+    this.config = config;
+    this.client = axios.create({
+      baseURL: config.baseURL,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      timeout: 3e4
+    });
+    this.setupInterceptors();
+  }
+  setupInterceptors() {
+    this.client.interceptors.request.use(
+      (config) => {
+        const token = this.config.getToken?.();
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        const tenantId = this.config.getTenantId?.();
+        if (tenantId) {
+          config.headers["X-Tenant"] = tenantId;
+        }
+        return config;
+      },
+      (error) => Promise.reject(error)
+    );
+    this.client.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401) {
+          this.config.onUnauthorized?.();
+        }
+        if (error.response?.data) {
+          return Promise.reject(error.response.data);
+        }
+        const fallbackError = {
+          success: false,
+          error: error.message || "An unexpected error occurred"
+        };
+        return Promise.reject(fallbackError);
+      }
+    );
+  }
+  /**
+   * Update the base URL (useful for switching between local/production)
+   */
+  setBaseURL(baseURL) {
+    this.client.defaults.baseURL = baseURL;
+  }
+  /**
+   * Update token getter function
+   */
+  setTokenGetter(getToken) {
+    this.config.getToken = getToken;
+  }
+  /**
+   * Update tenant ID getter function
+   */
+  setTenantIdGetter(getTenantId) {
+    this.config.getTenantId = getTenantId;
+  }
+};
+
+// src/masterAuth.ts
+var MasterAuthService = class extends ApiClient {
+  /**
+   * Login as master user (SuperAdmin/CustomerServices).
+   */
+  async login(request) {
+    const { data } = await this.client.post(
+      "/api/master/auth/login",
+      request
+    );
+    return data;
+  }
+  /**
+   * Get current authenticated master user info.
+   */
+  async getCurrentUser() {
+    const { data } = await this.client.get("/api/master/auth/me");
+    return data;
+  }
+  /**
+   * Change current user's password.
+   */
+  async changePassword(request) {
+    const { data } = await this.client.post(
+      "/api/master/auth/change-password",
+      request
+    );
+    return data;
+  }
+  /**
+   * Get all master users (SuperAdmin only).
+   */
+  async getAllUsers() {
+    const { data } = await this.client.get(
+      "/api/master/auth/users"
+    );
+    return data;
+  }
+  /**
+   * Create a new master user (SuperAdmin only).
+   */
+  async createUser(request) {
+    const { data } = await this.client.post(
+      "/api/master/auth/users",
+      request
+    );
+    return data;
+  }
+  /**
+   * Activate a master user (SuperAdmin only).
+   */
+  async activateUser(userId) {
+    const { data } = await this.client.post(
+      `/api/master/auth/users/${userId}/activate`
+    );
+    return data;
+  }
+  /**
+   * Deactivate a master user (SuperAdmin only).
+   */
+  async deactivateUser(userId) {
+    const { data } = await this.client.post(
+      `/api/master/auth/users/${userId}/deactivate`
+    );
+    return data;
+  }
+};
+
+// src/tenants.ts
+var TenantService = class extends ApiClient {
+  /**
+   * Get all tenants.
+   */
+  async getAllTenants() {
+    const { data } = await this.client.get("/api/tenants");
+    return data;
+  }
+  /**
+   * Get tenant by ID.
+   */
+  async getTenantById(id) {
+    const { data } = await this.client.get(`/api/tenants/${id}`);
+    return data;
+  }
+  /**
+   * Get tenant by identifier (subdomain).
+   */
+  async getTenantByIdentifier(identifier) {
+    const { data } = await this.client.get(
+      `/api/tenants/by-identifier/${identifier}`
+    );
+    return data;
+  }
+  /**
+   * Get tenant statistics for dashboard.
+   */
+  async getTenantStats() {
+    const { data } = await this.client.get("/api/tenants/stats");
+    return data;
+  }
+  /**
+   * Create a new tenant with database provisioning.
+   */
+  async createTenant(request) {
+    const { data } = await this.client.post("/api/tenants", request);
+    return data;
+  }
+  /**
+   * Update tenant details.
+   */
+  async updateTenant(id, request) {
+    const { data } = await this.client.put(
+      `/api/tenants/${id}`,
+      request
+    );
+    return data;
+  }
+  /**
+   * Activate a tenant.
+   */
+  async activateTenant(id) {
+    const { data } = await this.client.post(`/api/tenants/${id}/activate`);
+    return data;
+  }
+  /**
+   * Suspend a tenant.
+   */
+  async suspendTenant(id) {
+    const { data } = await this.client.post(`/api/tenants/${id}/suspend`);
+    return data;
+  }
+  /**
+   * Cancel tenant subscription (data retained for grace period).
+   */
+  async cancelTenant(id) {
+    const { data } = await this.client.post(`/api/tenants/${id}/cancel`);
+    return data;
+  }
+  /**
+   * Permanently delete tenant and database.
+   * CAUTION: This action is irreversible!
+   */
+  async deleteTenant(id) {
+    const { data } = await this.client.delete(`/api/tenants/${id}`, {
+      params: { confirmDelete: true }
+    });
+    return data;
+  }
+  /**
+   * Manually provision tenant database.
+   */
+  async provisionTenantDatabase(id) {
+    const { data } = await this.client.post(`/api/tenants/${id}/provision`);
+    return data;
+  }
+};
+
+// src/tenantAuth.ts
+var TenantAuthService = class extends ApiClient {
+  /**
+   * Login as a tenant user.
+   * Requires X-Tenant header.
+   */
+  async login(request) {
+    const { data } = await this.client.post(
+      "/api/tenant/tenantauth/login",
+      request
+    );
+    return data;
+  }
+  /**
+   * Get current authenticated tenant user info.
+   */
+  async getCurrentUser() {
+    const { data } = await this.client.get(
+      "/api/tenant/tenantauth/me"
+    );
+    return data;
+  }
+  /**
+   * Get all tenant users (paginated).
+   * Requires TenantAdmin role.
+   */
+  async getUsers(page = 1, pageSize = 20) {
+    const { data } = await this.client.get(
+      "/api/tenant/tenantauth/users",
+      {
+        params: { page, pageSize }
+      }
+    );
+    return data;
+  }
+  /**
+   * Register a new tenant user.
+   * Requires TenantAdmin role.
+   */
+  async registerUser(request) {
+    const { data } = await this.client.post(
+      "/api/tenant/tenantauth/users",
+      request
+    );
+    return data;
+  }
+  /**
+   * Change user password.
+   * Users can change their own password, or TenantAdmin can change any password.
+   */
+  async changePassword(userId, request) {
+    const { data } = await this.client.post(
+      `/api/tenant/tenantauth/users/${userId}/change-password`,
+      request
+    );
+    return data;
+  }
+  /**
+   * Activate a tenant user.
+   * Requires TenantAdmin role.
+   */
+  async activateUser(userId) {
+    const { data } = await this.client.post(
+      `/api/tenant/tenantauth/users/${userId}/activate`
+    );
+    return data;
+  }
+  /**
+   * Deactivate a tenant user.
+   * Requires TenantAdmin role.
+   */
+  async deactivateUser(userId) {
+    const { data } = await this.client.post(
+      `/api/tenant/tenantauth/users/${userId}/deactivate`
+    );
+    return data;
+  }
+};
+
+// src/classes.ts
+var ClassService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  /**
+   * Get paginated list of classes with optional filters.
+   */
+  async getClasses(params) {
+    const queryParams = new URLSearchParams();
+    if (params?.pageNumber) queryParams.append("pageNumber", params.pageNumber.toString());
+    if (params?.pageSize) queryParams.append("pageSize", params.pageSize.toString());
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
+    if (params?.teacherId) queryParams.append("teacherId", params.teacherId);
+    if (params?.isActive !== void 0) queryParams.append("isActive", params.isActive.toString());
+    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+    const query = queryParams.toString();
+    const url = query ? `/api/classes?${query}` : "/api/classes";
+    const { data } = await this.client.get(url);
+    return data;
+  }
+  /**
+   * Get a specific class by ID.
+   */
+  async getClassById(id) {
+    const { data } = await this.client.get(`/api/classes/${id}`);
+    return data;
+  }
+  /**
+   * Create a new class.
+   */
+  async createClass(data) {
+    const { data: result } = await this.client.post("/api/classes", data);
+    return result;
+  }
+  /**
+   * Update an existing class.
+   */
+  async updateClass(id, data) {
+    const { data: result } = await this.client.put(`/api/classes/${id}`, data);
+    return result;
+  }
+  /**
+   * Delete a class (soft delete).
+   */
+  async deleteClass(id) {
+    const { data } = await this.client.delete(`/api/classes/${id}`);
+    return data;
+  }
+};
+
+// src/branches.ts
+var BranchService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  /**
+   * Get paginated list of branches with filters
+   */
+  async getBranches(params) {
+    const { data } = await this.client.get("/api/branches", { params });
+    return data;
+  }
+  /**
+   * Get branches accessible to the current user
+   * Returns all active branches for Tenant Admin, or user's assigned branch for others
+   */
+  async getMyBranches() {
+    const { data } = await this.client.get("/api/branches/my-branches");
+    return data;
+  }
+  /**
+   * Get branch by ID
+   */
+  async getBranchById(id) {
+    const { data } = await this.client.get(`/api/branches/${id}`);
+    return data;
+  }
+  /**
+   * Create a new branch
+   */
+  async createBranch(dto) {
+    const { data } = await this.client.post("/api/branches", dto);
+    return data;
+  }
+  /**
+   * Update an existing branch
+   */
+  async updateBranch(id, dto) {
+    const { data } = await this.client.put(`/api/branches/${id}`, dto);
+    return data;
+  }
+  /**
+   * Delete a branch
+   */
+  async deleteBranch(id) {
+    const { data } = await this.client.delete(`/api/branches/${id}`);
+    return data;
+  }
+};
+
+// src/index.ts
+var NanoKidsApiClient = class {
+  constructor(config) {
+    this.masterAuth = new MasterAuthService(config);
+    this.tenants = new TenantService(config);
+    this.tenantAuth = new TenantAuthService(config);
+    this.classes = new ClassService(config);
+    this.branches = new BranchService(config);
+  }
+  /**
+   * Update base URL for all services.
+   */
+  setBaseURL(baseURL) {
+    this.masterAuth.setBaseURL(baseURL);
+    this.tenants.setBaseURL(baseURL);
+    this.tenantAuth.setBaseURL(baseURL);
+    this.classes.setBaseURL(baseURL);
+    this.branches.setBaseURL(baseURL);
+  }
+  /**
+   * Update token getter for all services.
+   */
+  setTokenGetter(getToken) {
+    this.masterAuth.setTokenGetter(getToken);
+    this.tenants.setTokenGetter(getToken);
+    this.tenantAuth.setTokenGetter(getToken);
+    this.classes.setTokenGetter(getToken);
+    this.branches.setTokenGetter(getToken);
+  }
+  /**
+   * Update tenant ID getter for all services.
+   */
+  setTenantIdGetter(getTenantId) {
+    this.masterAuth.setTenantIdGetter(getTenantId);
+    this.tenants.setTenantIdGetter(getTenantId);
+    this.tenantAuth.setTenantIdGetter(getTenantId);
+    this.classes.setTenantIdGetter(getTenantId);
+    this.branches.setTenantIdGetter(getTenantId);
+  }
+};
+function createApiClient(config) {
+  const defaultConfig = {
+    baseURL: config?.baseURL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5072",
+    getToken: config?.getToken,
+    getTenantId: config?.getTenantId || (config?.tenantId ? () => config.tenantId || null : void 0),
+    onUnauthorized: config?.onUnauthorized
+  };
+  return new NanoKidsApiClient(defaultConfig);
+}
+
+export { ApiClient, BranchService, ClassService, MasterAuthService, NanoKidsApiClient, TenantAuthService, TenantService, TenantStatus, createApiClient };
+//# sourceMappingURL=index.mjs.map
+//# sourceMappingURL=index.mjs.map

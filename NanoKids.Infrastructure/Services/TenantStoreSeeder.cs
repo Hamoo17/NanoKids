@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NanoKids.Core.Models;
@@ -16,6 +17,7 @@ public static class TenantStoreSeeder
     {
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<TenantStoreDbContext>();
+        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
 
         // Ensure database is created and migrated
         await dbContext.Database.MigrateAsync();
@@ -29,6 +31,10 @@ public static class TenantStoreSeeder
 
         logger.LogInformation("Seeding TenantStore database...");
 
+        // Get connection string template
+        var template = configuration.GetConnectionString("TenantTemplate")
+            ?? throw new InvalidOperationException("TenantTemplate connection string is not configured");
+
         // Demo tenant for development/testing
         var demoTenant = new AppTenantInfo(
             Id: Guid.NewGuid().ToString(),
@@ -36,7 +42,7 @@ public static class TenantStoreSeeder
             Name: "Demo Kindergarten"
         )
         {
-            ConnectionString = "Host=localhost;Port=5432;Database=NanoKids_Tenant_Demo;Username=postgres;Password=spostgres",
+            ConnectionString = $"{template};Database=NanoKids_Tenant_Demo",
             Status = TenantStatus.Active,
             AdminEmail = "admin@demo.nanokids.com",
             CreatedAt = DateTime.UtcNow
@@ -49,7 +55,7 @@ public static class TenantStoreSeeder
             Name: "Happy Kids Nursery"
         )
         {
-            ConnectionString = "Host=localhost;Port=5432;Database=NanoKids_Tenant_HappyKids;Username=postgres;Password=spostgres",
+            ConnectionString = $"{template};Database=NanoKids_Tenant_HappyKids",
             Status = TenantStatus.Active,
             AdminEmail = "admin@happykids.nanokids.com",
             CreatedAt = DateTime.UtcNow
