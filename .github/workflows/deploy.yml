@@ -28,6 +28,32 @@ jobs:
       - name: Publish backend
         run: dotnet publish NanoKids/NanoKids.Api.csproj --configuration Release --output /home/nanokids-api/App --no-build
         
+      - name: Create production appsettings
+        run: |
+          cat > /home/nanokids-api/App/appsettings.Production.json << 'EOF'
+          {
+            "ConnectionStrings": {
+              "TenantStore": "Host=localhost;Port=5432;Database=NanoKids_TenantStore;Username=postgres;Password=${{ secrets.DB_PASSWORD }}",
+              "TenantTemplate": "Host=localhost;Port=5432;Username=postgres;Password=${{ secrets.DB_PASSWORD }}",
+              "DesignTime": "Host=localhost;Port=5432;Database=NanoKids_DesignTime;Username=postgres;Password=${{ secrets.DB_PASSWORD }}"
+            },
+            "Jwt": {
+              "Secret": "${{ secrets.JWT_SECRET }}",
+              "Issuer": "NanoKids",
+              "Audience": "NanoKids",
+              "ExpirationMinutes": 60
+            },
+            "Logging": {
+              "LogLevel": {
+                "Default": "Information",
+                "Microsoft.AspNetCore": "Warning"
+              }
+            },
+            "AllowedHosts": "*"
+          }
+          EOF
+        shell: bash
+        
       - name: Restart backend with PM2
         run: |
           cd /home/nanokids-api/App
@@ -55,6 +81,18 @@ jobs:
       - name: Install frontend dependencies
         working-directory: ./frontend
         run: pnpm install --frozen-lockfile
+        
+      - name: Create production environment files
+        run: |
+          # Master Console
+          echo "NEXT_PUBLIC_API_URL=https://api.nanokids.online" > frontend/apps/master-console/.env.production
+          
+          # Tenant Application
+          echo "NEXT_PUBLIC_API_URL=https://api.nanokids.online" > frontend/apps/tenant-app/.env.production
+          
+          # Landing Page
+          echo "NEXT_PUBLIC_API_URL=https://api.nanokids.online" > frontend/apps/landing-page/.env.production
+        shell: bash
         
       # Build Master Console
       - name: Build Master Console
