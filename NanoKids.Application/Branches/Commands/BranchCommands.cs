@@ -37,14 +37,14 @@ public class CreateBranchCommandHandler
             return Result<BranchDto>.FailValidation(errors);
         }
 
-        // Check branch limit
+        // Check branch limit (counts all branches regardless of status)
         var settings = await _settingsRepository.GetSettingsAsync();
         if (settings != null && settings.BranchLimit > 0)
         {
             var currentCount = await _branchRepository.GetActiveBranchCountAsync();
             if (currentCount >= settings.BranchLimit)
             {
-                return Result<BranchDto>.Fail($"Branch limit reached. Your plan allows {settings.BranchLimit} branch(es).");
+                return Result<BranchDto>.Fail($"Branch limit reached. Your plan allows {settings.BranchLimit} branch(es) total.");
             }
         }
 

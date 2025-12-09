@@ -89,8 +89,22 @@ export default function TenantsPage() {
     }
   };
 
-  const getStatusColor = (status: TenantStatus) => {
-    switch (status) {
+  const normalizeStatus = (status: any): TenantStatus => {
+    // Handle both string and numeric status values
+    if (typeof status === 'string') {
+      const statusMap: Record<string, TenantStatus> = {
+        'Active': TenantStatus.Active,
+        'Suspended': TenantStatus.Suspended,
+        'Cancelled': TenantStatus.Cancelled,
+      };
+      return statusMap[status] ?? TenantStatus.Active;
+    }
+    return status;
+  };
+
+  const getStatusColor = (status: TenantStatus | string) => {
+    const normalizedStatus = normalizeStatus(status);
+    switch (normalizedStatus) {
       case TenantStatus.Active:
         return 'bg-green-100 text-green-800';
       case TenantStatus.Suspended:
@@ -102,8 +116,9 @@ export default function TenantsPage() {
     }
   };
 
-  const getStatusText = (status: TenantStatus) => {
-    switch (status) {
+  const getStatusText = (status: TenantStatus | string) => {
+    const normalizedStatus = normalizeStatus(status);
+    switch (normalizedStatus) {
       case TenantStatus.Active:
         return 'Active';
       case TenantStatus.Suspended:
@@ -189,7 +204,7 @@ export default function TenantsPage() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex justify-end gap-2">
-                      {tenant.status === TenantStatus.Suspended && (
+                      {normalizeStatus(tenant.status) === TenantStatus.Suspended && (
                         <button
                           onClick={() => handleActivate(tenant.id)}
                           className="text-green-600 hover:text-green-900"
@@ -197,7 +212,7 @@ export default function TenantsPage() {
                           Activate
                         </button>
                       )}
-                      {tenant.status === TenantStatus.Active && (
+                      {normalizeStatus(tenant.status) === TenantStatus.Active && (
                         <button
                           onClick={() => handleSuspend(tenant.id)}
                           className="text-yellow-600 hover:text-yellow-900"

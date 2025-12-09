@@ -75,7 +75,8 @@ public class BranchRepository : IBranchRepository
 
     public async Task<int> GetActiveBranchCountAsync()
     {
-        return await _context.Branches.CountAsync(b => b.IsActive);
+        // Count ALL branches regardless of status for subscription limit enforcement
+        return await _context.Branches.CountAsync();
     }
 
     public async Task<bool> CanDeleteBranchAsync(Guid branchId)
