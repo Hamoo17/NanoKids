@@ -10,5 +10,7 @@ public interface IJwtService
 {
     string GenerateToken(MasterUser user, IEnumerable<string> roles, string? tenantId = null);
     string GenerateToken(ApplicationUser user, IEnumerable<string> roles, string? tenantId = null);
+    string GenerateRefreshToken();
     ClaimsPrincipal? ValidateToken(string token);
+    ClaimsPrincipal? ValidateExpiredToken(string token);
 }

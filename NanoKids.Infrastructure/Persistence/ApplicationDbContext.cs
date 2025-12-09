@@ -38,6 +38,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<Class> Classes => Set<Class>();
     public DbSet<TenantSettings> TenantSettings => Set<TenantSettings>();
+    
+    // Refresh Tokens (Tenant Users)
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

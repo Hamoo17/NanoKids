@@ -28,6 +28,18 @@ export class TenantAuthService extends ApiClient {
   }
 
   /**
+   * Refresh access token using refresh token.
+   * Requires X-Tenant header.
+   */
+  async refreshToken(token: string, refreshToken: string): Promise<Result<TenantLoginResponse>> {
+    const { data } = await this.client.post<Result<TenantLoginResponse>>(
+      '/api/tenant/tenantauth/refresh',
+      { token, refreshToken }
+    );
+    return data;
+  }
+
+  /**
    * Get current authenticated tenant user info.
    */
   async getCurrentUser(): Promise<Result<TenantUserResponse>> {

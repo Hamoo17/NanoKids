@@ -15,6 +15,7 @@ public record TenantLoginRequest
 public record TenantLoginResponse
 {
     public required string Token { get; init; }
+    public required string RefreshToken { get; init; }
     public required Guid UserId { get; init; }
     public required string Email { get; init; }
     public required string FullName { get; init; }
@@ -22,6 +23,15 @@ public record TenantLoginResponse
     public Guid? BranchId { get; init; }
     public required string TenantId { get; init; }
     public required string TenantName { get; init; }
+}
+
+/// <summary>
+/// Request to refresh tenant access token.
+/// </summary>
+public record TenantRefreshTokenRequest
+{
+    public required string Token { get; init; }
+    public required string RefreshToken { get; init; }
 }
 
 /// <summary>

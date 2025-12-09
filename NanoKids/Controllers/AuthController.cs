@@ -62,16 +62,114 @@ public class AuthController : ControllerBase
 
         var roles = await _userManager.GetRolesAsync(user);
         var token = _jwtService.GenerateToken(user, roles);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+
+        // Store refresh token
+        var dbContext = HttpContext.RequestServices.GetRequiredService<Infrastructure.TenantStore.TenantStoreDbContext>();
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
+
+        var refreshTokenEntity = new Core.Entities.RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = refreshToken,
+            ExpiresAt = DateTime.UtcNow.AddDays(7), // 7 days
+            CreatedAt = DateTime.UtcNow,
+            CreatedByIp = ipAddress,
+            DeviceInfo = userAgent
+        };
+
+        dbContext.RefreshTokens.Add(refreshTokenEntity);
 
         // Update last login
         user.LastLoginAt = DateTime.UtcNow;
         await _userManager.UpdateAsync(user);
+        await dbContext.SaveChangesAsync();
 
         _logger.LogInformation("User logged in: {Email}", request.Email);
 
+        var expirationMinutes = int.Parse(_configuration["Jwt:ExpirationMinutes"] ?? "60");
         var response = new LoginResponse(
             Token: token,
-            ExpiresAt: DateTime.UtcNow.AddMinutes(60), // Should match JWT config
+            RefreshToken: refreshToken,
+            ExpiresAt: DateTime.UtcNow.AddMinutes(expirationMinutes),
+            User: new UserInfo(
+                Id: user.Id,
+                Email: user.Email!,
+                FirstName: user.FirstName,
+                LastName: user.LastName,
+                Roles: roles
+            )
+        );
+
+        return Ok(Result<LoginResponse>.Ok(response));
+    }
+
+    /// <summary>
+    /// Refresh access token using refresh token.
+    /// </summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(Result<LoginResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Result<LoginResponse>), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<Result<LoginResponse>>> RefreshToken([FromBody] RefreshTokenRequest request)
+    {
+        var principal = _jwtService.ValidateExpiredToken(request.Token);
+        if (principal == null)
+            return Unauthorized(Result<LoginResponse>.Fail("Invalid token"));
+
+        var userId = principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null)
+            return Unauthorized(Result<LoginResponse>.Fail("Invalid token"));
+
+        var dbContext = HttpContext.RequestServices.GetRequiredService<Infrastructure.TenantStore.TenantStoreDbContext>();
+        var storedToken = await dbContext.RefreshTokens
+            .FirstOrDefaultAsync(rt => rt.UserId == Guid.Parse(userId) && rt.Token == request.RefreshToken);
+
+        if (storedToken == null || !storedToken.IsActive)
+        {
+            _logger.LogWarning("Refresh token not found or inactive for user {UserId}", userId);
+            return Unauthorized(Result<LoginResponse>.Fail("Invalid refresh token"));
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null || !user.IsActive)
+            return Unauthorized(Result<LoginResponse>.Fail("User not found or inactive"));
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var newToken = _jwtService.GenerateToken(user, roles);
+        var newRefreshToken = _jwtService.GenerateRefreshToken();
+
+        // Revoke old refresh token and create new one
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var userAgent = HttpContext.Request.Headers["User-Agent"].ToString();
+
+        storedToken.RevokedAt = DateTime.UtcNow;
+        storedToken.RevokedByIp = ipAddress;
+        storedToken.ReplacedByToken = newRefreshToken;
+
+        var newRefreshTokenEntity = new Core.Entities.RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = newRefreshToken,
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+            CreatedAt = DateTime.UtcNow,
+            CreatedByIp = ipAddress,
+            DeviceInfo = userAgent
+        };
+
+        dbContext.RefreshTokens.Add(newRefreshTokenEntity);
+        await dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Token refreshed for user: {Email}", user.Email);
+
+        var expirationMinutes = int.Parse(_configuration["Jwt:ExpirationMinutes"] ?? "60");
+        var response = new LoginResponse(
+            Token: newToken,
+            RefreshToken: newRefreshToken,
+            ExpiresAt: DateTime.UtcNow.AddMinutes(expirationMinutes),
             User: new UserInfo(
                 Id: user.Id,
                 Email: user.Email!,

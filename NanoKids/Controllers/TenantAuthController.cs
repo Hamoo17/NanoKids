@@ -57,6 +57,33 @@ public class TenantAuthController : ControllerBase
     }
 
     /// <summary>
+    /// Refresh access token using refresh token.
+    /// </summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(Result<TenantLoginResponse>), 200)]
+    [ProducesResponseType(typeof(Result<object>), 401)]
+    public async Task<ActionResult<Result<TenantLoginResponse>>> RefreshToken([FromBody] TenantRefreshTokenRequest request)
+    {
+        if (!_currentTenant.HasTenant)
+            return BadRequest(Result<TenantLoginResponse>.Fail("No tenant context available"));
+
+        try
+        {
+            var response = await _authService.RefreshTokenAsync(request);
+            return Ok(Result<TenantLoginResponse>.Ok(response));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(Result<TenantLoginResponse>.Fail(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(Result<TenantLoginResponse>.Fail(ex.Message));
+        }
+    }
+
+    /// <summary>
     /// Get current tenant user info.
     /// </summary>
     [HttpGet("me")]

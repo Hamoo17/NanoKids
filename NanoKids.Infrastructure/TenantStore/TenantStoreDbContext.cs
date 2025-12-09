@@ -37,6 +37,9 @@ public class TenantStoreDbContext : IdentityDbContext<MasterUser, MasterRole, Gu
     public DbSet<LandingStatistic> LandingStatistics => Set<LandingStatistic>();
     public DbSet<LandingCta> LandingCtas => Set<LandingCta>();
     public DbSet<LandingSeo> LandingSeo => Set<LandingSeo>();
+    
+    // Refresh Tokens (Master Users)
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

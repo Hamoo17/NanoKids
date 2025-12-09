@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NanoKids.Application.Auth;
 using NanoKids.Application.Auth.DTOs;
+using NanoKids.Core.Entities;
 using NanoKids.Infrastructure.Identity;
+using NanoKids.Infrastructure.Persistence;
 using NanoKids.Infrastructure.Services;
 
 namespace NanoKids.Infrastructure.Services;
@@ -17,17 +20,23 @@ public class TenantAuthService : ITenantAuthService
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IJwtService _jwtService;
     private readonly CurrentTenantService _currentTenant;
+    private readonly ApplicationDbContext _dbContext;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public TenantAuthService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IJwtService jwtService,
-        CurrentTenantService currentTenant)
+        CurrentTenantService currentTenant,
+        ApplicationDbContext dbContext,
+        IHttpContextAccessor httpContextAccessor)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _jwtService = jwtService;
         _currentTenant = currentTenant;
+        _dbContext = dbContext;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<TenantLoginResponse> LoginAsync(TenantLoginRequest request)
@@ -48,12 +57,95 @@ public class TenantAuthService : ITenantAuthService
 
         var roles = await _userManager.GetRolesAsync(user);
         
-        // Generate JWT token with tenant context
+        // Generate JWT token and refresh token
         var token = _jwtService.GenerateToken(user, roles, _currentTenant.TenantId);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+
+        // Store refresh token
+        var ipAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var userAgent = _httpContextAccessor.HttpContext?.Request.Headers["User-Agent"].ToString() ?? "unknown";
+
+        var refreshTokenEntity = new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = refreshToken,
+            ExpiresAt = DateTime.UtcNow.AddDays(7), // 7 days
+            CreatedAt = DateTime.UtcNow,
+            CreatedByIp = ipAddress,
+            DeviceInfo = userAgent
+        };
+
+        _dbContext.RefreshTokens.Add(refreshTokenEntity);
+        await _dbContext.SaveChangesAsync();
 
         return new TenantLoginResponse
         {
             Token = token,
+            RefreshToken = refreshToken,
+            UserId = user.Id,
+            Email = user.Email!,
+            FullName = user.FullName,
+            Roles = roles.ToList(),
+            BranchId = user.BranchId,
+            TenantId = _currentTenant.TenantId!,
+            TenantName = _currentTenant.TenantName!
+        };
+    }
+
+    public async Task<TenantLoginResponse> RefreshTokenAsync(TenantRefreshTokenRequest request)
+    {
+        if (!_currentTenant.HasTenant)
+            throw new InvalidOperationException("No tenant context available");
+
+        var principal = _jwtService.ValidateExpiredToken(request.Token);
+        if (principal == null)
+            throw new UnauthorizedAccessException("Invalid token");
+
+        var userId = principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null)
+            throw new UnauthorizedAccessException("Invalid token");
+
+        var storedToken = await _dbContext.RefreshTokens
+            .FirstOrDefaultAsync(rt => rt.UserId == Guid.Parse(userId) && rt.Token == request.RefreshToken);
+
+        if (storedToken == null || !storedToken.IsActive)
+            throw new UnauthorizedAccessException("Invalid refresh token");
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null || !user.IsActive)
+            throw new UnauthorizedAccessException("User not found or inactive");
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var newToken = _jwtService.GenerateToken(user, roles, _currentTenant.TenantId);
+        var newRefreshToken = _jwtService.GenerateRefreshToken();
+
+        // Revoke old refresh token
+        var ipAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var userAgent = _httpContextAccessor.HttpContext?.Request.Headers["User-Agent"].ToString() ?? "unknown";
+
+        storedToken.RevokedAt = DateTime.UtcNow;
+        storedToken.RevokedByIp = ipAddress;
+        storedToken.ReplacedByToken = newRefreshToken;
+
+        var newRefreshTokenEntity = new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = newRefreshToken,
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+            CreatedAt = DateTime.UtcNow,
+            CreatedByIp = ipAddress,
+            DeviceInfo = userAgent
+        };
+
+        _dbContext.RefreshTokens.Add(newRefreshTokenEntity);
+        await _dbContext.SaveChangesAsync();
+
+        return new TenantLoginResponse
+        {
+            Token = newToken,
+            RefreshToken = newRefreshToken,
             UserId = user.Id,
             Email = user.Email!,
             FullName = user.FullName,

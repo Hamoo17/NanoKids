@@ -26,6 +26,17 @@ export class MasterAuthService extends ApiClient {
   }
 
   /**
+   * Refresh access token using refresh token.
+   */
+  async refreshToken(token: string, refreshToken: string): Promise<Result<LoginResponse>> {
+    const { data } = await this.client.post<Result<LoginResponse>>(
+      '/api/master/auth/refresh',
+      { token, refreshToken }
+    );
+    return data;
+  }
+
+  /**
    * Get current authenticated master user info.
    */
   async getCurrentUser(): Promise<Result<UserInfo>> {

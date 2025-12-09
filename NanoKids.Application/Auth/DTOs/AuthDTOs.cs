@@ -13,8 +13,17 @@ public record LoginRequest(
 /// </summary>
 public record LoginResponse(
     string Token,
+    string RefreshToken,
     DateTime ExpiresAt,
     UserInfo User
+);
+
+/// <summary>
+/// Request to refresh access token.
+/// </summary>
+public record RefreshTokenRequest(
+    string Token,
+    string RefreshToken
 );
 
 /// <summary>

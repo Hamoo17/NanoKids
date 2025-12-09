@@ -34,6 +34,7 @@ interface LoginRequest {
 }
 interface LoginResponse {
     token: string;
+    refreshToken: string;
     expiresAt: string;
     user: UserInfo;
 }
@@ -107,6 +108,7 @@ interface TenantLoginRequest {
 }
 interface TenantLoginResponse {
     token: string;
+    refreshToken: string;
     userId: string;
     email: string;
     fullName: string;
@@ -182,6 +184,10 @@ declare class MasterAuthService extends ApiClient {
      * Login as master user (SuperAdmin/CustomerServices).
      */
     login(request: LoginRequest): Promise<Result<LoginResponse>>;
+    /**
+     * Refresh access token using refresh token.
+     */
+    refreshToken(token: string, refreshToken: string): Promise<Result<LoginResponse>>;
     /**
      * Get current authenticated master user info.
      */
@@ -271,6 +277,11 @@ declare class TenantAuthService extends ApiClient {
      * Requires X-Tenant header.
      */
     login(request: TenantLoginRequest): Promise<Result<TenantLoginResponse>>;
+    /**
+     * Refresh access token using refresh token.
+     * Requires X-Tenant header.
+     */
+    refreshToken(token: string, refreshToken: string): Promise<Result<TenantLoginResponse>>;
     /**
      * Get current authenticated tenant user info.
      */

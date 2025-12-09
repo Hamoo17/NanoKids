@@ -13,6 +13,11 @@ public interface ITenantAuthService
     Task<TenantLoginResponse> LoginAsync(TenantLoginRequest request);
 
     /// <summary>
+    /// Refresh access token using refresh token.
+    /// </summary>
+    Task<TenantLoginResponse> RefreshTokenAsync(TenantRefreshTokenRequest request);
+
+    /// <summary>
     /// Register a new tenant user.
     /// </summary>
     Task<TenantUserResponse> RegisterUserAsync(RegisterTenantUserRequest request);

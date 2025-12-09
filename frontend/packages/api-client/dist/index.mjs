@@ -84,6 +84,16 @@ var MasterAuthService = class extends ApiClient {
     return data;
   }
   /**
+   * Refresh access token using refresh token.
+   */
+  async refreshToken(token, refreshToken) {
+    const { data } = await this.client.post(
+      "/api/master/auth/refresh",
+      { token, refreshToken }
+    );
+    return data;
+  }
+  /**
    * Get current authenticated master user info.
    */
   async getCurrentUser() {
@@ -238,6 +248,17 @@ var TenantAuthService = class extends ApiClient {
     const { data } = await this.client.post(
       "/api/tenant/tenantauth/login",
       request
+    );
+    return data;
+  }
+  /**
+   * Refresh access token using refresh token.
+   * Requires X-Tenant header.
+   */
+  async refreshToken(token, refreshToken) {
+    const { data } = await this.client.post(
+      "/api/tenant/tenantauth/refresh",
+      { token, refreshToken }
     );
     return data;
   }
