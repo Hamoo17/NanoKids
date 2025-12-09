@@ -1,15 +1,14 @@
-import { createApiClient } from '@nanokids/api-client';
-import { getApiBaseUrl } from './api-utils';
+import { useRouter } from 'next/navigation';
+import { getApiClient } from './api';
 
 /**
- * Custom hook to get API client with tenant context
+ * Custom hook to get API client with tenant context and automatic token refresh.
+ * Use this in React components.
  */
 export function useApiClient() {
-  const baseURL = getApiBaseUrl();
+  const router = useRouter();
   
-  return createApiClient({
-    baseURL,
-    getToken: () => localStorage.getItem('tenant_token'),
-    getTenantId: () => localStorage.getItem('tenant_id'),
+  return getApiClient(() => {
+    router.push('/login');
   });
 }

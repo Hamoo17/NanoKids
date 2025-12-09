@@ -151,7 +151,10 @@ interface ApiClientConfig {
     baseURL: string;
     onUnauthorized?: () => void;
     getToken?: () => string | null;
+    getRefreshToken?: () => string | null;
+    setTokens?: (token: string, refreshToken: string) => void;
     getTenantId?: () => string | null;
+    authType?: 'master' | 'tenant';
 }
 /**
  * Base API client with axios configuration, interceptors, and error handling.
@@ -159,8 +162,11 @@ interface ApiClientConfig {
 declare class ApiClient {
     protected client: AxiosInstance;
     private config;
+    private isRefreshing;
+    private refreshPromise;
     constructor(config: ApiClientConfig);
     private setupInterceptors;
+    private refreshAccessToken;
     /**
      * Update the base URL (useful for switching between local/production)
      */
@@ -470,5 +476,22 @@ declare class NanoKidsApiClient {
 declare function createApiClient(config?: Partial<ApiClientConfig> & {
     tenantId?: string;
 }): NanoKidsApiClient;
+/**
+ * Create API client for master console with automatic token refresh.
+ * Automatically retrieves and refreshes tokens from localStorage.
+ *
+ * @param baseURL - Backend API base URL
+ * @param onLogout - Callback when user needs to re-authenticate
+ */
+declare function createMasterApiClient(baseURL?: string, onLogout?: () => void): NanoKidsApiClient;
+/**
+ * Create API client for tenant app with automatic token refresh.
+ * Automatically retrieves and refreshes tokens from localStorage.
+ *
+ * @param baseURL - Backend API base URL
+ * @param tenantId - Tenant identifier for X-Tenant header
+ * @param onLogout - Callback when user needs to re-authenticate
+ */
+declare function createTenantApiClient(baseURL?: string, tenantId?: string, onLogout?: () => void): NanoKidsApiClient;
 
-export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateClassDto, type CreateMasterUserRequest, type CreateTenantRequest, type GetBranchesParams, type GetClassesParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateClassDto, type UpdateTenantRequest, type UserInfo, createApiClient };
+export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateClassDto, type CreateMasterUserRequest, type CreateTenantRequest, type GetBranchesParams, type GetClassesParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateClassDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };

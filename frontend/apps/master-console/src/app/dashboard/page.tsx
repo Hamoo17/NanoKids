@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createApiClient, TenantStatsResponse } from '@nanokids/api-client';
+import { TenantStatsResponse } from '@nanokids/api-client';
+import { getApiClient } from '@/lib/api';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -10,10 +11,8 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<TenantStatsResponse | null>(null);
 
   useEffect(() => {
-    // Fetch tenant stats
-    const api = createApiClient({
-      getToken: () => localStorage.getItem('token'),
-    });
+    // Fetch tenant stats with automatic token refresh
+    const api = getApiClient(() => router.push('/login'));
 
     api.tenants.getTenantStats()
       .then((result) => {

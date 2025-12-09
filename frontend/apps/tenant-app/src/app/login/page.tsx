@@ -37,10 +37,11 @@ export default function LoginPage() {
       const result = await api.tenantAuth.login({ email, password });
 
       if (result.success && result.data) {
-        // Store token and user info
+        // Store tokens and user info
         localStorage.setItem('tenant_token', result.data.token);
+        localStorage.setItem('tenant_refreshToken', result.data.refreshToken);
         localStorage.setItem('tenant_user', JSON.stringify(result.data));
-        localStorage.setItem('tenant_id', tenantId);
+        localStorage.setItem('tenantId', tenantId);
         
         // Redirect to dashboard
         router.push('/dashboard');

@@ -5,6 +5,15 @@ export * from './types';
 export { ApiClient } from './client';
 export type { ApiClientConfig } from './client';
 
+// Type guard for browser environment - check if we have access to browser APIs
+const isBrowser = (() => {
+  try {
+    return typeof localStorage !== 'undefined';
+  } catch {
+    return false;
+  }
+})();
+
 // Export services
 export { MasterAuthService } from './masterAuth';
 export { TenantService } from './tenants';
@@ -89,9 +98,102 @@ export function createApiClient(
   const defaultConfig: ApiClientConfig = {
     baseURL: config?.baseURL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5072',
     getToken: config?.getToken,
+    getRefreshToken: config?.getRefreshToken,
+    setTokens: config?.setTokens,
     getTenantId: config?.getTenantId || (config?.tenantId ? () => config.tenantId || null : undefined),
     onUnauthorized: config?.onUnauthorized,
+    authType: config?.authType,
   };
 
   return new NanoKidsApiClient(defaultConfig);
+}
+
+/**
+ * Create API client for master console with automatic token refresh.
+ * Automatically retrieves and refreshes tokens from localStorage.
+ * 
+ * @param baseURL - Backend API base URL
+ * @param onLogout - Callback when user needs to re-authenticate
+ */
+export function createMasterApiClient(
+  baseURL?: string,
+  onLogout?: () => void
+): NanoKidsApiClient {
+  return createApiClient({
+    baseURL: baseURL || process.env.NEXT_PUBLIC_API_URL,
+    authType: 'master',
+    getToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem('token');
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem('refreshToken');
+      }
+      return null;
+    },
+    setTokens: (token: string, refreshToken: string) => {
+      if (isBrowser) {
+        localStorage.setItem('token', token);
+        localStorage.setItem('refreshToken', refreshToken);
+      }
+    },
+    onUnauthorized: () => {
+      if (isBrowser) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
+      }
+      onLogout?.();
+    }
+  });
+}
+
+/**
+ * Create API client for tenant app with automatic token refresh.
+ * Automatically retrieves and refreshes tokens from localStorage.
+ * 
+ * @param baseURL - Backend API base URL
+ * @param tenantId - Tenant identifier for X-Tenant header
+ * @param onLogout - Callback when user needs to re-authenticate
+ */
+export function createTenantApiClient(
+  baseURL?: string,
+  tenantId?: string,
+  onLogout?: () => void
+): NanoKidsApiClient {
+  return createApiClient({
+    baseURL: baseURL || process.env.NEXT_PUBLIC_API_URL,
+    authType: 'tenant',
+    tenantId: tenantId || (isBrowser ? localStorage.getItem('tenantId') : null) || undefined,
+    getToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem('tenant_token');
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem('tenant_refreshToken');
+      }
+      return null;
+    },
+    setTokens: (token: string, refreshToken: string) => {
+      if (isBrowser) {
+        localStorage.setItem('tenant_token', token);
+        localStorage.setItem('tenant_refreshToken', refreshToken);
+      }
+    },
+    onUnauthorized: () => {
+      if (isBrowser) {
+        localStorage.removeItem('tenant_token');
+        localStorage.removeItem('tenant_refreshToken');
+        localStorage.removeItem('tenant_user');
+        localStorage.removeItem('tenantId');
+      }
+      onLogout?.();
+    }
+  });
 }

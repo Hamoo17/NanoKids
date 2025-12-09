@@ -21,6 +21,7 @@ public class AuthController : ControllerBase
     private readonly SignInManager<MasterUser> _signInManager;
     private readonly RoleManager<MasterRole> _roleManager;
     private readonly IJwtService _jwtService;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
@@ -28,12 +29,14 @@ public class AuthController : ControllerBase
         SignInManager<MasterUser> signInManager,
         RoleManager<MasterRole> roleManager,
         IJwtService jwtService,
+        IConfiguration configuration,
         ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _roleManager = roleManager;
         _jwtService = jwtService;
+        _configuration = configuration;
         _logger = logger;
     }
 

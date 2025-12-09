@@ -9,6 +9,8 @@ var TenantStatus = /* @__PURE__ */ ((TenantStatus2) => {
 })(TenantStatus || {});
 var ApiClient = class {
   constructor(config) {
+    this.isRefreshing = false;
+    this.refreshPromise = null;
     this.config = config;
     this.client = axios.create({
       baseURL: config.baseURL,
@@ -36,7 +38,24 @@ var ApiClient = class {
     );
     this.client.interceptors.response.use(
       (response) => response,
-      (error) => {
+      async (error) => {
+        const originalRequest = error.config;
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          const isAuthEndpoint = originalRequest.url?.includes("/auth/login") || originalRequest.url?.includes("/auth/refresh");
+          if (!isAuthEndpoint && this.config.getRefreshToken && this.config.setTokens) {
+            originalRequest._retry = true;
+            try {
+              const newToken = await this.refreshAccessToken();
+              if (newToken && originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${newToken}`;
+                return this.client(originalRequest);
+              }
+            } catch (refreshError) {
+              this.config.onUnauthorized?.();
+              return Promise.reject(refreshError);
+            }
+          }
+        }
         if (error.response?.status === 401) {
           this.config.onUnauthorized?.();
         }
@@ -50,6 +69,45 @@ var ApiClient = class {
         return Promise.reject(fallbackError);
       }
     );
+  }
+  async refreshAccessToken() {
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+    this.isRefreshing = true;
+    this.refreshPromise = (async () => {
+      try {
+        const token = this.config.getToken?.();
+        const refreshToken = this.config.getRefreshToken?.();
+        if (!token || !refreshToken) {
+          throw new Error("No tokens available");
+        }
+        const refreshEndpoint = this.config.authType === "tenant" ? "/api/tenant/tenantauth/refresh" : "/api/master/auth/refresh";
+        const response = await axios.post(
+          `${this.config.baseURL}${refreshEndpoint}`,
+          { token, refreshToken },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              ...this.config.getTenantId?.() && { "X-Tenant": this.config.getTenantId() }
+            }
+          }
+        );
+        if (response.data.success && response.data.data) {
+          const { token: newToken, refreshToken: newRefreshToken } = response.data.data;
+          this.config.setTokens?.(newToken, newRefreshToken);
+          return newToken;
+        }
+        return null;
+      } catch (error) {
+        console.error("Token refresh failed:", error);
+        return null;
+      } finally {
+        this.isRefreshing = false;
+        this.refreshPromise = null;
+      }
+    })();
+    return this.refreshPromise;
   }
   /**
    * Update the base URL (useful for switching between local/production)
@@ -430,6 +488,13 @@ var BranchService = class extends ApiClient {
 };
 
 // src/index.ts
+var isBrowser = (() => {
+  try {
+    return typeof localStorage !== "undefined";
+  } catch {
+    return false;
+  }
+})();
 var NanoKidsApiClient = class {
   constructor(config) {
     this.masterAuth = new MasterAuthService(config);
@@ -473,12 +538,81 @@ function createApiClient(config) {
   const defaultConfig = {
     baseURL: config?.baseURL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5072",
     getToken: config?.getToken,
+    getRefreshToken: config?.getRefreshToken,
+    setTokens: config?.setTokens,
     getTenantId: config?.getTenantId || (config?.tenantId ? () => config.tenantId || null : void 0),
-    onUnauthorized: config?.onUnauthorized
+    onUnauthorized: config?.onUnauthorized,
+    authType: config?.authType
   };
   return new NanoKidsApiClient(defaultConfig);
 }
+function createMasterApiClient(baseURL, onLogout) {
+  return createApiClient({
+    baseURL: baseURL || process.env.NEXT_PUBLIC_API_URL,
+    authType: "master",
+    getToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem("token");
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem("refreshToken");
+      }
+      return null;
+    },
+    setTokens: (token, refreshToken) => {
+      if (isBrowser) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("refreshToken", refreshToken);
+      }
+    },
+    onUnauthorized: () => {
+      if (isBrowser) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("user");
+      }
+      onLogout?.();
+    }
+  });
+}
+function createTenantApiClient(baseURL, tenantId, onLogout) {
+  return createApiClient({
+    baseURL: baseURL || process.env.NEXT_PUBLIC_API_URL,
+    authType: "tenant",
+    tenantId: tenantId || (isBrowser ? localStorage.getItem("tenantId") : null) || void 0,
+    getToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem("tenant_token");
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (isBrowser) {
+        return localStorage.getItem("tenant_refreshToken");
+      }
+      return null;
+    },
+    setTokens: (token, refreshToken) => {
+      if (isBrowser) {
+        localStorage.setItem("tenant_token", token);
+        localStorage.setItem("tenant_refreshToken", refreshToken);
+      }
+    },
+    onUnauthorized: () => {
+      if (isBrowser) {
+        localStorage.removeItem("tenant_token");
+        localStorage.removeItem("tenant_refreshToken");
+        localStorage.removeItem("tenant_user");
+        localStorage.removeItem("tenantId");
+      }
+      onLogout?.();
+    }
+  });
+}
 
-export { ApiClient, BranchService, ClassService, MasterAuthService, NanoKidsApiClient, TenantAuthService, TenantService, TenantStatus, createApiClient };
+export { ApiClient, BranchService, ClassService, MasterAuthService, NanoKidsApiClient, TenantAuthService, TenantService, TenantStatus, createApiClient, createMasterApiClient, createTenantApiClient };
 //# sourceMappingURL=index.mjs.map
 //# sourceMappingURL=index.mjs.map

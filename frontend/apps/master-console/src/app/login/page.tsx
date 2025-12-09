@@ -21,8 +21,9 @@ export default function LoginPage() {
       const result = await api.masterAuth.login({ email, password });
 
       if (result.success && result.data) {
-        // Store token and user info
+        // Store tokens and user info
         localStorage.setItem('token', result.data.token);
+        localStorage.setItem('refreshToken', result.data.refreshToken);
         localStorage.setItem('user', JSON.stringify(result.data.user));
         
         // Redirect to dashboard
