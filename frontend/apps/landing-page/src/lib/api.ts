@@ -10,11 +10,12 @@ export const api = createApiClient({
 export async function getLandingContent() {
   try {
     const response = await fetch(`${API_URL}/api/landing`, {
-      cache: 'no-store', // Always fetch fresh data for landing page
+      next: { revalidate: 3600 }, // Revalidate every hour
     });
     
     if (!response.ok) {
-      throw new Error('Failed to fetch landing content');
+      console.error('Failed to fetch landing content:', response.status);
+      return null;
     }
     
     const result = await response.json();
@@ -28,11 +29,12 @@ export async function getLandingContent() {
 export async function getPlans() {
   try {
     const response = await fetch(`${API_URL}/api/plans`, {
-      cache: 'no-store',
+      next: { revalidate: 3600 }, // Revalidate every hour
     });
     
     if (!response.ok) {
-      throw new Error('Failed to fetch plans');
+      console.error('Failed to fetch plans:', response.status);
+      return [];
     }
     
     const result = await response.json();
