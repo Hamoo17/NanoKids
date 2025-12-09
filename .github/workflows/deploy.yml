@@ -101,30 +101,21 @@ jobs:
         
       - name: Deploy Master Console
         run: |
-          # Deploy built app
-          rm -rf /home/nanokids-console/master-console
-          mkdir -p /home/nanokids-console/master-console
-          cp -r frontend/apps/master-console/.next /home/nanokids-console/master-console/
-          cp -r frontend/apps/master-console/public /home/nanokids-console/master-console/ 2>/dev/null || true
-          cp frontend/apps/master-console/package.json /home/nanokids-console/master-console/
-          cp frontend/apps/master-console/next.config.ts /home/nanokids-console/master-console/
+          WORK_DIR="/home/nanokids/actions-runner/_work/NanoKids/NanoKids/frontend/apps/master-console"
           
-          # Copy shared node_modules (Next.js dependencies)
-          mkdir -p /home/nanokids-console/master-console/node_modules
-          cp -r frontend/node_modules/next /home/nanokids-console/master-console/node_modules/
-          cp -r frontend/node_modules/react /home/nanokids-console/master-console/node_modules/
-          cp -r frontend/node_modules/react-dom /home/nanokids-console/master-console/node_modules/
-          
-          # Restart PM2 process
-          cd /home/nanokids-console/master-console
           if pm2 describe master-console > /dev/null 2>&1; then
             echo "Restarting Master Console..."
-            pm2 restart master-console
-          else
-            echo "Starting Master Console..."
-            pm2 start npm --name master-console -- start -- -p 3001
-            pm2 save
+            pm2 delete master-console
           fi
+          
+          echo "Starting Master Console from workspace..."
+          cd "$WORK_DIR"
+          pm2 start npm --name master-console --cwd "$WORK_DIR" \
+            --update-env \
+            --env production \
+            -- start -- -p 3001
+          pm2 save
+          echo "Master Console deployed from $WORK_DIR"
         shell: bash
         
       # Build Tenant Application
@@ -134,30 +125,21 @@ jobs:
         
       - name: Deploy Tenant Application
         run: |
-          # Deploy built app
-          rm -rf /home/nanokids-all/tenant-app
-          mkdir -p /home/nanokids-all/tenant-app
-          cp -r frontend/apps/tenant-app/.next /home/nanokids-all/tenant-app/
-          cp -r frontend/apps/tenant-app/public /home/nanokids-all/tenant-app/ 2>/dev/null || true
-          cp frontend/apps/tenant-app/package.json /home/nanokids-all/tenant-app/
-          cp frontend/apps/tenant-app/next.config.ts /home/nanokids-all/tenant-app/
+          WORK_DIR="/home/nanokids/actions-runner/_work/NanoKids/NanoKids/frontend/apps/tenant-app"
           
-          # Copy shared node_modules (Next.js dependencies)
-          mkdir -p /home/nanokids-all/tenant-app/node_modules
-          cp -r frontend/node_modules/next /home/nanokids-all/tenant-app/node_modules/
-          cp -r frontend/node_modules/react /home/nanokids-all/tenant-app/node_modules/
-          cp -r frontend/node_modules/react-dom /home/nanokids-all/tenant-app/node_modules/
-          
-          # Restart PM2 process
-          cd /home/nanokids-all/tenant-app
           if pm2 describe tenant-app > /dev/null 2>&1; then
             echo "Restarting Tenant Application..."
-            pm2 restart tenant-app
-          else
-            echo "Starting Tenant Application..."
-            pm2 start npm --name tenant-app -- start -- -p 3002
-            pm2 save
+            pm2 delete tenant-app
           fi
+          
+          echo "Starting Tenant Application from workspace..."
+          cd "$WORK_DIR"
+          pm2 start npm --name tenant-app --cwd "$WORK_DIR" \
+            --update-env \
+            --env production \
+            -- start -- -p 3002
+          pm2 save
+          echo "Tenant Application deployed from $WORK_DIR"
         shell: bash
         
       # Build Landing Page
