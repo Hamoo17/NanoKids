@@ -20,8 +20,12 @@ export { TenantService } from './tenants';
 export { TenantAuthService } from './tenantAuth';
 export { ClassService } from './classes';
 export { BranchService } from './branches';
+export { BusService } from './buses';
+export { DriverService } from './drivers';
 export type { ClassDto, CreateClassDto, UpdateClassDto, GetClassesParams } from './classes';
 export type { BranchDto, GetBranchesParams, CreateBranchDto, UpdateBranchDto } from './branches';
+export type { BusDto, CreateBusDto, UpdateBusDto, GetBusesParams } from './buses';
+export type { DriverDto, CreateDriverDto, UpdateDriverDto, GetDriversParams } from './drivers';
 
 // Export convenience factory
 import { ApiClientConfig } from './client';
@@ -30,6 +34,8 @@ import { TenantService } from './tenants';
 import { TenantAuthService } from './tenantAuth';
 import { ClassService } from './classes';
 import { BranchService } from './branches';
+import { BusService } from './buses';
+import { DriverService } from './drivers';
 
 /**
  * Main API client factory combining all services.
@@ -40,6 +46,8 @@ export class NanoKidsApiClient {
   public tenantAuth: TenantAuthService;
   public classes: ClassService;
   public branches: BranchService;
+  public buses: BusService;
+  public drivers: DriverService;
 
   constructor(config: ApiClientConfig) {
     this.masterAuth = new MasterAuthService(config);
@@ -47,6 +55,8 @@ export class NanoKidsApiClient {
     this.tenantAuth = new TenantAuthService(config);
     this.classes = new ClassService(config);
     this.branches = new BranchService(config);
+    this.buses = new BusService(config);
+    this.drivers = new DriverService(config);
   }
 
   /**
@@ -58,6 +68,8 @@ export class NanoKidsApiClient {
     this.tenantAuth.setBaseURL(baseURL);
     this.classes.setBaseURL(baseURL);
     this.branches.setBaseURL(baseURL);
+    this.buses.setBaseURL(baseURL);
+    this.drivers.setBaseURL(baseURL);
   }
 
   /**
@@ -69,6 +81,8 @@ export class NanoKidsApiClient {
     this.tenantAuth.setTokenGetter(getToken);
     this.classes.setTokenGetter(getToken);
     this.branches.setTokenGetter(getToken);
+    this.buses.setTokenGetter(getToken);
+    this.drivers.setTokenGetter(getToken);
   }
 
   /**
@@ -80,6 +94,8 @@ export class NanoKidsApiClient {
     this.tenantAuth.setTenantIdGetter(getTenantId);
     this.classes.setTenantIdGetter(getTenantId);
     this.branches.setTenantIdGetter(getTenantId);
+    this.buses.setTenantIdGetter(getTenantId);
+    this.drivers.setTenantIdGetter(getTenantId);
   }
 }
 

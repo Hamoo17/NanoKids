@@ -59,6 +59,7 @@ frontend/
 - **State**: React hooks (useState, useEffect)
 - **API**: Axios via @nanokids/api-client
 - **i18n**: next-intl 4.5.8
+- **Notifications**: Sonner (toast notifications)
 - **Locales**: English (en), Arabic (ar)
 
 ### Key Principles
@@ -494,6 +495,7 @@ Add matching Arabic translations:
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Package } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -749,18 +751,18 @@ export default function YourEntitiesPage() {
         if (result.success) {
           await loadEntities();
           handleCloseDialog();
-          alert(t('createSuccess'));
+          toast.success(t('createSuccess'));
         } else {
           if (result.validationErrors) {
-            alert(result.validationErrors.join('\n'));
+            toast.error(result.validationErrors.join('\n'));
           } else {
-            alert(result.error || t('createError'));
+            toast.error(result.error || t('createError'));
           }
         }
       }
     } catch (error: any) {
       console.error('Failed to save entity:', error);
-      alert(error?.error || t(editingEntity ? 'updateError' : 'createError'));
+      toast.error(error?.error || t(editingEntity ? 'updateError' : 'createError'));
     } finally {
       setSubmitting(false);
     }
@@ -775,13 +777,13 @@ export default function YourEntitiesPage() {
       
       if (result.success) {
         await loadEntities();
-        alert(t('deleteSuccess'));
+        toast.success(t('deleteSuccess'));
       } else {
-        alert(result.error || t('deleteError'));
+        toast.error(result.error || t('deleteError'));
       }
     } catch (error: any) {
       console.error('Failed to delete entity:', error);
-      alert(error?.error || t('deleteError'));
+      toast.error(error?.error || t('deleteError'));
     }
   };
 
@@ -1357,10 +1359,302 @@ When implementing CRUD for a new entity, complete these steps:
 
 ## Additional Resources
 
+### Setup Requirements
+
+#### Toast Notifications Setup
+1. **Install Sonner**:
+   ```bash
+   pnpm add sonner --filter @nanokids/tenant-app
+   ```
+
+2. **Create Toaster Component** (`src/components/ui/sonner.tsx`):
+   ```typescript
+   "use client"
+   
+   import { Toaster as Sonner } from "sonner"
+   
+   type ToasterProps = React.ComponentProps<typeof Sonner>
+   
+   const Toaster = ({ ...props }: ToasterProps) => {
+     return (
+       <Sonner
+         className="toaster group"
+         toastOptions={{
+           classNames: {
+             toast: "group toast group-[.toaster]:bg-white group-[.toaster]:text-gray-950 group-[.toaster]:border-gray-200 group-[.toaster]:shadow-lg",
+             description: "group-[.toast]:text-gray-500",
+             actionButton: "group-[.toast]:bg-gray-900 group-[.toast]:text-gray-50",
+             cancelButton: "group-[.toast]:bg-gray-100 group-[.toast]:text-gray-500",
+           },
+         }}
+         {...props}
+       />
+     )
+   }
+   
+   export { Toaster }
+   ```
+
+3. **Add to Root Layout** (`src/app/layout.tsx`):
+   ```typescript
+   import { Toaster } from "@/components/ui/sonner";
+   
+   export default function RootLayout({ children }) {
+     return (
+       <html>
+         <body>
+           {children}
+           <Toaster />
+         </body>
+       </html>
+     );
+   }
+   ```
+
+4. **Usage in Pages**:
+   ```typescript
+   import { toast } from 'sonner';
+   
+   // Success notification
+   toast.success('Operation completed successfully');
+   
+   // Error notification
+   toast.error('Something went wrong');
+   
+   // Info notification
+   toast.info('Please wait...');
+   ```
+
+#### Delete Confirmation with AlertDialog
+1. **Install Radix UI AlertDialog**:
+   ```bash
+   pnpm add @radix-ui/react-alert-dialog --filter @nanokids/tenant-app
+   ```
+
+2. **Create AlertDialog Component** (`src/components/ui/alert-dialog.tsx`):
+   ```typescript
+   "use client"
+   
+   import * as React from "react"
+   import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
+   import { cn } from "@/lib/utils"
+   import { buttonVariants } from "@/components/ui/button"
+   
+   const AlertDialog = AlertDialogPrimitive.Root
+   const AlertDialogTrigger = AlertDialogPrimitive.Trigger
+   const AlertDialogPortal = AlertDialogPrimitive.Portal
+   
+   const AlertDialogOverlay = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPrimitive.Overlay
+       className={cn(
+         "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+         className
+       )}
+       {...props}
+       ref={ref}
+     />
+   ))
+   AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
+   
+   const AlertDialogContent = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Content>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPortal>
+       <AlertDialogOverlay />
+       <AlertDialogPrimitive.Content
+         ref={ref}
+         className={cn(
+           "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-white p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+           className
+         )}
+         {...props}
+       />
+     </AlertDialogPortal>
+   ))
+   AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
+   
+   const AlertDialogHeader = ({
+     className,
+     ...props
+   }: React.HTMLAttributes<HTMLDivElement>) => (
+     <div
+       className={cn(
+         "flex flex-col space-y-2 text-center sm:text-left",
+         className
+       )}
+       {...props}
+     />
+   )
+   AlertDialogHeader.displayName = "AlertDialogHeader"
+   
+   const AlertDialogFooter = ({
+     className,
+     ...props
+   }: React.HTMLAttributes<HTMLDivElement>) => (
+     <div
+       className={cn(
+         "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+         className
+       )}
+       {...props}
+     />
+   )
+   AlertDialogFooter.displayName = "AlertDialogFooter"
+   
+   const AlertDialogTitle = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Title>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPrimitive.Title
+       ref={ref}
+       className={cn("text-lg font-semibold", className)}
+       {...props}
+     />
+   ))
+   AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
+   
+   const AlertDialogDescription = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Description>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Description>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPrimitive.Description
+       ref={ref}
+       className={cn("text-sm text-gray-500", className)}
+       {...props}
+     />
+   ))
+   AlertDialogDescription.displayName =
+     AlertDialogPrimitive.Description.displayName
+   
+   const AlertDialogAction = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Action>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPrimitive.Action
+       ref={ref}
+       className={cn(buttonVariants(), className)}
+       {...props}
+     />
+   ))
+   AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName
+   
+   const AlertDialogCancel = React.forwardRef<
+     React.ElementRef<typeof AlertDialogPrimitive.Cancel>,
+     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Cancel>
+   >(({ className, ...props }, ref) => (
+     <AlertDialogPrimitive.Cancel
+       ref={ref}
+       className={cn(
+         buttonVariants({ variant: "outline" }),
+         "mt-2 sm:mt-0",
+         className
+       )}
+       {...props}
+     />
+   ))
+   AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName
+   
+   export {
+     AlertDialog,
+     AlertDialogPortal,
+     AlertDialogOverlay,
+     AlertDialogTrigger,
+     AlertDialogContent,
+     AlertDialogHeader,
+     AlertDialogFooter,
+     AlertDialogTitle,
+     AlertDialogDescription,
+     AlertDialogAction,
+     AlertDialogCancel,
+   }
+   ```
+
+3. **Add State Management for Delete Confirmation**:
+   ```typescript
+   // Add to component state (after form state)
+   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+   const [itemToDelete, setItemToDelete] = useState<YourEntityDto | null>(null);
+   ```
+
+4. **Update Delete Handler Pattern**:
+   ```typescript
+   // Replace browser confirm() with dialog
+   const handleDeleteClick = (entity: YourEntityDto) => {
+     setItemToDelete(entity);
+     setDeleteDialogOpen(true);
+   };
+   
+   const confirmDelete = async () => {
+     if (!itemToDelete) return;
+   
+     try {
+       const result = await apiClient.yourEntity.deleteYourEntity(itemToDelete.id);
+       
+       if (result.success) {
+         await loadEntities();
+         toast.success(t('deleteSuccess'));
+       } else {
+         toast.error(result.error || t('deleteError'));
+       }
+     } catch (error: any) {
+       console.error('Failed to delete entity:', error);
+       toast.error(error?.error || t('deleteError'));
+     } finally {
+       setDeleteDialogOpen(false);
+       setItemToDelete(null);
+     }
+   };
+   ```
+
+5. **Update Delete Button in Table**:
+   ```typescript
+   <Button 
+     variant="ghost" 
+     size="sm" 
+     onClick={() => handleDeleteClick(entity)}
+   >
+     <Trash2 className="h-4 w-4 text-red-600" />
+   </Button>
+   ```
+
+6. **Add AlertDialog Component to JSX** (before closing div):
+   ```typescript
+   {/* Delete Confirmation Dialog */}
+   <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+     <AlertDialogContent>
+       <AlertDialogHeader>
+         <AlertDialogTitle>{t('deleteYourEntity')}</AlertDialogTitle>
+         <AlertDialogDescription>
+           {itemToDelete && t('deleteConfirm', { name: itemToDelete.name })}
+         </AlertDialogDescription>
+       </AlertDialogHeader>
+       <AlertDialogFooter>
+         <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+         <AlertDialogAction 
+           onClick={confirmDelete} 
+           className="bg-red-600 hover:bg-red-700"
+         >
+           {t('delete')}
+         </AlertDialogAction>
+       </AlertDialogFooter>
+     </AlertDialogContent>
+   </AlertDialog>
+   ```
+
+7. **Import AlertDialog Components**:
+   ```typescript
+   import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+   ```
+
 ### shadcn/ui Components Used
 - `Button` - Actions and form submissions
 - `Card` - Content containers
 - `Dialog` - Modal dialogs for create/edit
+- `AlertDialog` - Confirmation dialogs for destructive actions
 - `Input` - Text input fields
 - `Label` - Form field labels
 - `Select` - Dropdown selections

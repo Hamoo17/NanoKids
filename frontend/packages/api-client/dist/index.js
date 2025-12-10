@@ -493,6 +493,126 @@ var BranchService = class extends ApiClient {
   }
 };
 
+// src/buses.ts
+var BusService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  /**
+   * Get paginated list of buses with optional filters.
+   * @param params Query parameters for filtering and pagination
+   * @returns Paginated result wrapped in Result<T>
+   */
+  async getBuses(params) {
+    const queryParams = new URLSearchParams();
+    if (params?.pageNumber) queryParams.append("pageNumber", params.pageNumber.toString());
+    if (params?.pageSize) queryParams.append("pageSize", params.pageSize.toString());
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
+    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+    const query = queryParams.toString();
+    const url = query ? `/api/buses?${query}` : "/api/buses";
+    const { data } = await this.client.get(url);
+    return data;
+  }
+  /**
+   * Get a specific bus by ID.
+   * @param id Bus ID (Guid)
+   * @returns Single bus wrapped in Result<T>
+   */
+  async getBusById(id) {
+    const { data } = await this.client.get(`/api/buses/${id}`);
+    return data;
+  }
+  /**
+   * Create a new bus.
+   * @param dto Create data transfer object
+   * @returns Created bus wrapped in Result<T>
+   */
+  async createBus(dto) {
+    const { data } = await this.client.post("/api/buses", dto);
+    return data;
+  }
+  /**
+   * Update an existing bus.
+   * @param id Bus ID to update
+   * @param dto Update data transfer object
+   * @returns Updated bus wrapped in Result<T>
+   */
+  async updateBus(id, dto) {
+    const { data } = await this.client.put(`/api/buses/${id}`, dto);
+    return data;
+  }
+  /**
+   * Delete a bus (soft delete).
+   * @param id Bus ID to delete
+   * @returns Success result
+   */
+  async deleteBus(id) {
+    const { data } = await this.client.delete(`/api/buses/${id}`);
+    return data;
+  }
+};
+
+// src/drivers.ts
+var DriverService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  /**
+   * Get paginated list of drivers with optional filters.
+   * @param params Query parameters for filtering and pagination
+   * @returns Paginated result wrapped in Result<T>
+   */
+  async getDrivers(params) {
+    const queryParams = new URLSearchParams();
+    if (params?.pageNumber) queryParams.append("pageNumber", params.pageNumber.toString());
+    if (params?.pageSize) queryParams.append("pageSize", params.pageSize.toString());
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
+    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+    const query = queryParams.toString();
+    const url = query ? `/api/drivers?${query}` : "/api/drivers";
+    const { data } = await this.client.get(url);
+    return data;
+  }
+  /**
+   * Get a specific driver by ID.
+   * @param id Driver ID (Guid)
+   * @returns Single driver wrapped in Result<T>
+   */
+  async getDriverById(id) {
+    const { data } = await this.client.get(`/api/drivers/${id}`);
+    return data;
+  }
+  /**
+   * Create a new driver.
+   * @param dto Create data transfer object
+   * @returns Created driver wrapped in Result<T>
+   */
+  async createDriver(dto) {
+    const { data } = await this.client.post("/api/drivers", dto);
+    return data;
+  }
+  /**
+   * Update an existing driver.
+   * @param id Driver ID to update
+   * @param dto Update data transfer object
+   * @returns Updated driver wrapped in Result<T>
+   */
+  async updateDriver(id, dto) {
+    const { data } = await this.client.put(`/api/drivers/${id}`, dto);
+    return data;
+  }
+  /**
+   * Delete a driver (soft delete).
+   * @param id Driver ID to delete
+   * @returns Success result
+   */
+  async deleteDriver(id) {
+    const { data } = await this.client.delete(`/api/drivers/${id}`);
+    return data;
+  }
+};
+
 // src/index.ts
 var isBrowser = (() => {
   try {
@@ -508,6 +628,8 @@ var NanoKidsApiClient = class {
     this.tenantAuth = new TenantAuthService(config);
     this.classes = new ClassService(config);
     this.branches = new BranchService(config);
+    this.buses = new BusService(config);
+    this.drivers = new DriverService(config);
   }
   /**
    * Update base URL for all services.
@@ -518,6 +640,8 @@ var NanoKidsApiClient = class {
     this.tenantAuth.setBaseURL(baseURL);
     this.classes.setBaseURL(baseURL);
     this.branches.setBaseURL(baseURL);
+    this.buses.setBaseURL(baseURL);
+    this.drivers.setBaseURL(baseURL);
   }
   /**
    * Update token getter for all services.
@@ -528,6 +652,8 @@ var NanoKidsApiClient = class {
     this.tenantAuth.setTokenGetter(getToken);
     this.classes.setTokenGetter(getToken);
     this.branches.setTokenGetter(getToken);
+    this.buses.setTokenGetter(getToken);
+    this.drivers.setTokenGetter(getToken);
   }
   /**
    * Update tenant ID getter for all services.
@@ -538,6 +664,8 @@ var NanoKidsApiClient = class {
     this.tenantAuth.setTenantIdGetter(getTenantId);
     this.classes.setTenantIdGetter(getTenantId);
     this.branches.setTenantIdGetter(getTenantId);
+    this.buses.setTenantIdGetter(getTenantId);
+    this.drivers.setTenantIdGetter(getTenantId);
   }
 };
 function createApiClient(config) {
@@ -621,7 +749,9 @@ function createTenantApiClient(baseURL, tenantId, onLogout) {
 
 exports.ApiClient = ApiClient;
 exports.BranchService = BranchService;
+exports.BusService = BusService;
 exports.ClassService = ClassService;
+exports.DriverService = DriverService;
 exports.MasterAuthService = MasterAuthService;
 exports.NanoKidsApiClient = NanoKidsApiClient;
 exports.TenantAuthService = TenantAuthService;

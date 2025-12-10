@@ -125,6 +125,81 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentIndicator", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MaxScore")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentTypeId");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("AssessmentIndicators");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("AssessmentTypes");
+                });
+
             modelBuilder.Entity("NanoKids.Core.Entities.Branch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -165,6 +240,40 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.ToTable("Branches");
                 });
 
+            modelBuilder.Entity("NanoKids.Core.Entities.Bus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BusName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DriverID")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("DriverID");
+
+                    b.ToTable("Buses");
+                });
+
             modelBuilder.Entity("NanoKids.Core.Entities.Class", b =>
                 {
                     b.Property<Guid>("Id")
@@ -195,6 +304,9 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("LevelId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -210,9 +322,160 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
 
                     b.HasIndex("BranchId");
 
+                    b.HasIndex("LevelId");
+
                     b.HasIndex("TeacherId");
 
                     b.ToTable("Classes");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Driver", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DriverName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IDNumber")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("Drivers");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Level", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("Levels");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Parent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FatherEmail")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FatherName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FatherPhone")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MotherName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MotherPhone")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ParentStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("Parents");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.PaymentPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PlanName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("PaymentPlans");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.RefreshToken", b =>
@@ -255,7 +518,7 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("NanoKids.Core.Entities.Staff", b =>
+            modelBuilder.Entity("NanoKids.Core.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -267,14 +530,50 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("StaffRoles");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Staff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("BaseSalary")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceUserID")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<int>("GracePeriod")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("HireDate")
                         .HasColumnType("timestamp with time zone");
@@ -294,10 +593,17 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                    b.Property<Guid?>("RoleID")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Show_Leave")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Show_attend")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Show_salary")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -305,11 +611,115 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<TimeSpan?>("WorkEndTime")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("WorkStartTime")
+                        .HasColumnType("interval");
+
+                    b.Property<int>("Work_days")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId");
 
+                    b.HasIndex("RoleID");
+
                     b.ToTable("Staff");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StaffAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AttendanceDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("AttendanceStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("CheckInTime")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("CheckOutTime")
+                        .HasColumnType("interval");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StaffID")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StaffID");
+
+                    b.ToTable("StaffAttendances");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StaffRewardsPenalties", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ActionDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StaffID")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StaffID");
+
+                    b.ToTable("StaffRewardsPenalties");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.Student", b =>
@@ -318,7 +728,14 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BusId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("ClassId")
@@ -329,10 +746,6 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
 
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
-
-                    b.Property<string>("EmergencyContact")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
 
                     b.Property<DateTime?>("EnrollmentDate")
                         .HasColumnType("timestamp with time zone");
@@ -358,17 +771,15 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
-                    b.Property<string>("ParentEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                    b.Property<Guid?>("LevelId")
+                        .HasColumnType("uuid");
 
-                    b.Property<string>("ParentName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
 
-                    b.Property<string>("ParentPhone")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<string>("Period")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -380,9 +791,318 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
 
                     b.HasIndex("BranchId");
 
+                    b.HasIndex("BusId");
+
                     b.HasIndex("ClassId");
 
+                    b.HasIndex("LevelId");
+
+                    b.HasIndex("ParentId");
+
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAssessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentTypeId");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentAssessments");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAssessmentDetail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("IndicatorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Score")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("IndicatorId");
+
+                    b.ToTable("StudentAssessmentDetails");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attendance_Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("Check_in_time")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("Check_out_time")
+                        .HasColumnType("interval");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentAttendances");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentDailyTracking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Activities")
+                        .HasColumnType("text");
+
+                    b.Property<int>("AttendanceStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Behavior")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("CheckInTime")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("CheckOutTime")
+                        .HasColumnType("interval");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Meals")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Medicine")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Mood")
+                        .HasColumnType("text");
+
+                    b.Property<TimeSpan?>("NapTime")
+                        .HasColumnType("interval");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ToiletVisits")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("TrackingDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("WaterTakenCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentDailyTrackings");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("PaymentDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PaymentType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Source_ID")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source_Type")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentSubscriptionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Student_SubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TransactionType")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("StudentSubscriptionId");
+
+                    b.ToTable("StudentPayments");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("Due_Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("End_Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PaymentPlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("Start_Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Sub_TypeID")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("PaymentPlanId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentSubscriptions");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.TenantSettings", b =>
@@ -591,6 +1311,53 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentIndicator", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.AssessmentType", "AssessmentType")
+                        .WithMany("AssessmentIndicators")
+                        .HasForeignKey("AssessmentTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssessmentType");
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentType", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Bus", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Driver", "Driver")
+                        .WithMany("Buses")
+                        .HasForeignKey("DriverID");
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Driver");
+                });
+
             modelBuilder.Entity("NanoKids.Core.Entities.Class", b =>
                 {
                     b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
@@ -599,6 +1366,10 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NanoKids.Core.Entities.Level", "Level")
+                        .WithMany("Classes")
+                        .HasForeignKey("LevelId");
+
                     b.HasOne("NanoKids.Core.Entities.Staff", "Teacher")
                         .WithMany("Classes")
                         .HasForeignKey("TeacherId")
@@ -606,7 +1377,64 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
 
                     b.Navigation("Branch");
 
+                    b.Navigation("Level");
+
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Driver", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Level", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Parent", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.PaymentPlan", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Role", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.Staff", b =>
@@ -617,7 +1445,52 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NanoKids.Core.Entities.Role", "Role")
+                        .WithMany("StaffMembers")
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Branch");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StaffAttendance", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Staff", "Staff")
+                        .WithMany("Attendances")
+                        .HasForeignKey("StaffID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StaffRewardsPenalties", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Staff", "Staff")
+                        .WithMany("RewardsPenalties")
+                        .HasForeignKey("StaffID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.Student", b =>
@@ -628,14 +1501,183 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NanoKids.Core.Entities.Bus", "Bus")
+                        .WithMany("StudentsOnBus")
+                        .HasForeignKey("BusId");
+
                     b.HasOne("NanoKids.Core.Entities.Class", "Class")
                         .WithMany("Students")
                         .HasForeignKey("ClassId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("NanoKids.Core.Entities.Level", "Level")
+                        .WithMany("Students")
+                        .HasForeignKey("LevelId");
+
+                    b.HasOne("NanoKids.Core.Entities.Parent", "Parent")
+                        .WithMany("Students")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Branch");
 
+                    b.Navigation("Bus");
+
                     b.Navigation("Class");
+
+                    b.Navigation("Level");
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAssessment", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.AssessmentType", "AssessmentType")
+                        .WithMany("StudentAssessments")
+                        .HasForeignKey("AssessmentTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Student", "Student")
+                        .WithMany("StudentAssessments")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssessmentType");
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAssessmentDetail", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.StudentAssessment", "Assessment")
+                        .WithMany("AssessmentDetails")
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.AssessmentIndicator", "Indicator")
+                        .WithMany("StudentAssessmentDetails")
+                        .HasForeignKey("IndicatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Assessment");
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Indicator");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAttendance", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Student", "Student")
+                        .WithMany("StudentAttendances")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentDailyTracking", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Student", "Student")
+                        .WithMany("DailyTrackings")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentPayment", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.StudentSubscription", "StudentSubscription")
+                        .WithMany("Payments")
+                        .HasForeignKey("StudentSubscriptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("StudentSubscription");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentSubscription", b =>
+                {
+                    b.HasOne("NanoKids.Core.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.PaymentPlan", "PaymentPlan")
+                        .WithMany("StudentSubscriptions")
+                        .HasForeignKey("PaymentPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NanoKids.Core.Entities.Student", "Student")
+                        .WithMany("Subscriptions")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("PaymentPlan");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentIndicator", b =>
+                {
+                    b.Navigation("StudentAssessmentDetails");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.AssessmentType", b =>
+                {
+                    b.Navigation("AssessmentIndicators");
+
+                    b.Navigation("StudentAssessments");
                 });
 
             modelBuilder.Entity("NanoKids.Core.Entities.Branch", b =>
@@ -647,14 +1689,71 @@ namespace NanoKids.Infrastructure.Migrations.ApplicationDb
                     b.Navigation("Students");
                 });
 
+            modelBuilder.Entity("NanoKids.Core.Entities.Bus", b =>
+                {
+                    b.Navigation("StudentsOnBus");
+                });
+
             modelBuilder.Entity("NanoKids.Core.Entities.Class", b =>
                 {
                     b.Navigation("Students");
                 });
 
-            modelBuilder.Entity("NanoKids.Core.Entities.Staff", b =>
+            modelBuilder.Entity("NanoKids.Core.Entities.Driver", b =>
+                {
+                    b.Navigation("Buses");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Level", b =>
                 {
                     b.Navigation("Classes");
+
+                    b.Navigation("Students");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Parent", b =>
+                {
+                    b.Navigation("Students");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.PaymentPlan", b =>
+                {
+                    b.Navigation("StudentSubscriptions");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Role", b =>
+                {
+                    b.Navigation("StaffMembers");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Staff", b =>
+                {
+                    b.Navigation("Attendances");
+
+                    b.Navigation("Classes");
+
+                    b.Navigation("RewardsPenalties");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.Student", b =>
+                {
+                    b.Navigation("DailyTrackings");
+
+                    b.Navigation("StudentAssessments");
+
+                    b.Navigation("StudentAttendances");
+
+                    b.Navigation("Subscriptions");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentAssessment", b =>
+                {
+                    b.Navigation("AssessmentDetails");
+                });
+
+            modelBuilder.Entity("NanoKids.Core.Entities.StudentSubscription", b =>
+                {
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }

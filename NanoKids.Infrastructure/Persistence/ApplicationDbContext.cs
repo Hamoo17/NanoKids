@@ -39,6 +39,34 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<Class> Classes => Set<Class>();
     public DbSet<TenantSettings> TenantSettings => Set<TenantSettings>();
     
+    // Student-related entities
+    public DbSet<Parent> Parents => Set<Parent>();
+    public DbSet<StudentAssessment> StudentAssessments => Set<StudentAssessment>();
+    public DbSet<StudentAssessmentDetail> StudentAssessmentDetails => Set<StudentAssessmentDetail>();
+    public DbSet<StudentDailyTracking> StudentDailyTrackings => Set<StudentDailyTracking>();
+    public DbSet<StudentAttendance> StudentAttendances => Set<StudentAttendance>();
+    public DbSet<StudentSubscription> StudentSubscriptions => Set<StudentSubscription>();
+    public DbSet<StudentPayment> StudentPayments => Set<StudentPayment>();
+    
+    // Assessment entities
+    public DbSet<AssessmentType> AssessmentTypes => Set<AssessmentType>();
+    public DbSet<AssessmentIndicator> AssessmentIndicators => Set<AssessmentIndicator>();
+    
+    // Payment entities
+    public DbSet<PaymentPlan> PaymentPlans => Set<PaymentPlan>();
+    
+    // Organization entities
+    public DbSet<Level> Levels => Set<Level>();
+    public DbSet<Role> StaffRoles => Set<Role>();
+    
+    // Staff entities
+    public DbSet<StaffAttendance> StaffAttendances => Set<StaffAttendance>();
+    public DbSet<StaffRewardsPenalties> StaffRewardsPenalties => Set<StaffRewardsPenalties>();
+    
+    // Transport entities
+    public DbSet<Bus> Buses => Set<Bus>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    
     // Refresh Tokens (Tenant Users)
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
@@ -89,10 +117,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasKey(e => e.Id);
             entity.Property(e => e.FirstName).HasMaxLength(128).IsRequired();
             entity.Property(e => e.LastName).HasMaxLength(128).IsRequired();
-            entity.Property(e => e.ParentName).HasMaxLength(256);
-            entity.Property(e => e.ParentPhone).HasMaxLength(50);
-            entity.Property(e => e.ParentEmail).HasMaxLength(256);
-            entity.Property(e => e.EmergencyContact).HasMaxLength(256);
+            entity.Property(e => e.Period).HasMaxLength(128);
+            entity.Property(e => e.Address).HasMaxLength(512);
             entity.Property(e => e.Gender).HasConversion<string>().HasMaxLength(10);
 
             entity.HasOne(e => e.Branch)
@@ -104,6 +130,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
                 .WithMany(c => c.Students)
                 .HasForeignKey(e => e.ClassId)
                 .OnDelete(DeleteBehavior.SetNull);
+                
+            entity.HasOne(e => e.Parent)
+                .WithMany(p => p.Students)
+                .HasForeignKey(e => e.ParentId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // Staff entity
@@ -112,14 +143,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasKey(e => e.Id);
             entity.Property(e => e.FirstName).HasMaxLength(128).IsRequired();
             entity.Property(e => e.LastName).HasMaxLength(128).IsRequired();
-            entity.Property(e => e.Email).HasMaxLength(256);
             entity.Property(e => e.Phone).HasMaxLength(50);
-            entity.Property(e => e.Role).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.DeviceUserID).HasMaxLength(128);
+            entity.Property(e => e.BaseSalary).HasPrecision(10, 2);
 
             entity.HasOne(e => e.Branch)
                 .WithMany(b => b.Staff)
                 .HasForeignKey(e => e.BranchId)
                 .OnDelete(DeleteBehavior.Restrict);
+                
+            entity.HasOne(e => e.Role)
+                .WithMany(r => r.StaffMembers)
+                .HasForeignKey(e => e.RoleID)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // Class entity

@@ -11,6 +11,10 @@ public class Class : BranchScopedEntity
     public AgeGroup AgeGroup { get; set; }
     public bool IsActive { get; set; } = true;
 
+    // Level relationship
+    public Guid? LevelId { get; set; }
+    public Level? Level { get; set; }
+
     // Assigned teacher
     public Guid? TeacherId { get; set; }
     public Staff? Teacher { get; set; }

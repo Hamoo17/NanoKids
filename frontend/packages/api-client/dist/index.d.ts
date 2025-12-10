@@ -442,6 +442,164 @@ interface UpdateBranchDto {
 }
 
 /**
+ * Bus read DTO - matches backend BusDto
+ */
+interface BusDto {
+    id: string;
+    busName: string;
+    driverId?: string;
+    driverName?: string;
+    branchId: string;
+    branchName: string;
+    createdAt: string;
+    updatedAt: string;
+}
+/**
+ * Create DTO - for POST requests
+ */
+interface CreateBusDto {
+    busName: string;
+    branchId: string;
+    driverId?: string;
+}
+/**
+ * Update DTO - for PUT requests
+ */
+interface UpdateBusDto {
+    busName: string;
+    driverId?: string;
+}
+/**
+ * Query parameters for list endpoint
+ */
+interface GetBusesParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    searchTerm?: string;
+}
+/**
+ * Service for Bus CRUD operations.
+ * Extends ApiClient to inherit axios configuration and interceptors.
+ */
+declare class BusService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of buses with optional filters.
+     * @param params Query parameters for filtering and pagination
+     * @returns Paginated result wrapped in Result<T>
+     */
+    getBuses(params?: GetBusesParams): Promise<Result<PagedResult<BusDto>>>;
+    /**
+     * Get a specific bus by ID.
+     * @param id Bus ID (Guid)
+     * @returns Single bus wrapped in Result<T>
+     */
+    getBusById(id: string): Promise<Result<BusDto>>;
+    /**
+     * Create a new bus.
+     * @param dto Create data transfer object
+     * @returns Created bus wrapped in Result<T>
+     */
+    createBus(dto: CreateBusDto): Promise<Result<BusDto>>;
+    /**
+     * Update an existing bus.
+     * @param id Bus ID to update
+     * @param dto Update data transfer object
+     * @returns Updated bus wrapped in Result<T>
+     */
+    updateBus(id: string, dto: UpdateBusDto): Promise<Result<BusDto>>;
+    /**
+     * Delete a bus (soft delete).
+     * @param id Bus ID to delete
+     * @returns Success result
+     */
+    deleteBus(id: string): Promise<Result<void>>;
+}
+
+/**
+ * Driver read DTO - matches backend DriverDto
+ */
+interface DriverDto {
+    id: string;
+    driverName: string;
+    phone?: string;
+    address?: string;
+    idNumber?: string;
+    branchId: string;
+    branchName: string;
+    assignedBusesCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+/**
+ * Create DTO - for POST requests
+ */
+interface CreateDriverDto {
+    driverName: string;
+    phone?: string;
+    address?: string;
+    idNumber?: string;
+    branchId: string;
+}
+/**
+ * Update DTO - for PUT requests
+ */
+interface UpdateDriverDto {
+    driverName: string;
+    phone?: string;
+    address?: string;
+    idNumber?: string;
+}
+/**
+ * Query parameters for list endpoint
+ */
+interface GetDriversParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    searchTerm?: string;
+}
+/**
+ * Service for Driver CRUD operations.
+ * Extends ApiClient to inherit axios configuration and interceptors.
+ */
+declare class DriverService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of drivers with optional filters.
+     * @param params Query parameters for filtering and pagination
+     * @returns Paginated result wrapped in Result<T>
+     */
+    getDrivers(params?: GetDriversParams): Promise<Result<PagedResult<DriverDto>>>;
+    /**
+     * Get a specific driver by ID.
+     * @param id Driver ID (Guid)
+     * @returns Single driver wrapped in Result<T>
+     */
+    getDriverById(id: string): Promise<Result<DriverDto>>;
+    /**
+     * Create a new driver.
+     * @param dto Create data transfer object
+     * @returns Created driver wrapped in Result<T>
+     */
+    createDriver(dto: CreateDriverDto): Promise<Result<DriverDto>>;
+    /**
+     * Update an existing driver.
+     * @param id Driver ID to update
+     * @param dto Update data transfer object
+     * @returns Updated driver wrapped in Result<T>
+     */
+    updateDriver(id: string, dto: UpdateDriverDto): Promise<Result<DriverDto>>;
+    /**
+     * Delete a driver (soft delete).
+     * @param id Driver ID to delete
+     * @returns Success result
+     */
+    deleteDriver(id: string): Promise<Result<void>>;
+}
+
+/**
  * Main API client factory combining all services.
  */
 declare class NanoKidsApiClient {
@@ -450,6 +608,8 @@ declare class NanoKidsApiClient {
     tenantAuth: TenantAuthService;
     classes: ClassService;
     branches: BranchService;
+    buses: BusService;
+    drivers: DriverService;
     constructor(config: ApiClientConfig);
     /**
      * Update base URL for all services.
@@ -494,4 +654,4 @@ declare function createMasterApiClient(baseURL?: string, onLogout?: () => void):
  */
 declare function createTenantApiClient(baseURL?: string, tenantId?: string, onLogout?: () => void): NanoKidsApiClient;
 
-export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateClassDto, type CreateMasterUserRequest, type CreateTenantRequest, type GetBranchesParams, type GetClassesParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateClassDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };
+export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type BusDto, BusService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateBusDto, type CreateClassDto, type CreateDriverDto, type CreateMasterUserRequest, type CreateTenantRequest, type DriverDto, DriverService, type GetBranchesParams, type GetBusesParams, type GetClassesParams, type GetDriversParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateBusDto, type UpdateClassDto, type UpdateDriverDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };

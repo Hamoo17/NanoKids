@@ -154,6 +154,8 @@ builder.Services.AddScoped<ITenantAuthService, TenantAuthService>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IClassRepository, NanoKids.Infrastructure.Repositories.ClassRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IBranchRepository, NanoKids.Infrastructure.Repositories.BranchRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.ITenantSettingsRepository, NanoKids.Infrastructure.Repositories.TenantSettingsRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IBusRepository, NanoKids.Infrastructure.Repositories.BusRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IDriverRepository, NanoKids.Infrastructure.Repositories.DriverRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Queries.IPlanRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Commands.IPlanWriteRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 
@@ -163,6 +165,20 @@ builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassByIdQuer
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.CreateClassCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.UpdateClassCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.DeleteClassCommandHandler>();
+
+// Bus management handlers
+builder.Services.AddScoped<NanoKids.Application.Buses.Queries.GetBusesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Buses.Queries.GetBusByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Buses.Commands.CreateBusCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Buses.Commands.UpdateBusCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Buses.Commands.DeleteBusCommandHandler>();
+
+// Driver management handlers
+builder.Services.AddScoped<NanoKids.Application.Drivers.Queries.GetDriversQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Drivers.Queries.GetDriverByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.CreateDriverCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.UpdateDriverCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.DeleteDriverCommandHandler>();
 
 // Branch management handlers
 builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchesQueryHandler>();
