@@ -152,7 +152,30 @@
   <data name="Student_LimitReached" xml:space="preserve">
     <value>تم الوصول إلى الحد الأقصى للطلاب في الخطة الحالية</value>
   </data>
-  
+  <data name="Student_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء الطالب بنجاح</value>
+  </data>
+  <data name="Student_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث الطالب بنجاح</value>
+  </data>
+  <data name="Student_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف الطالب بنجاح</value>
+  </data>
+
+  <!-- رسائل الموظفين -->
+  <data name="Staff_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على الموظف</value>
+  </data>
+  <data name="Staff_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء الموظف بنجاح</value>
+  </data>
+  <data name="Staff_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث الموظف بنجاح</value>
+  </data>
+  <data name="Staff_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف الموظف بنجاح</value>
+  </data>
+
   <!-- رسائل المستخدمين -->
   <data name="User_NotFound" xml:space="preserve">
     <value>لم يتم العثور على المستخدم</value>
@@ -186,7 +209,16 @@
   <data name="Validation_Range" xml:space="preserve">
     <value>{0} يجب أن يكون بين {1} و {2}</value>
   </data>
-  
+  <data name="Validation_InvalidFormat" xml:space="preserve">
+    <value>تنسيق غير صالح لـ {0}</value>
+  </data>
+  <data name="Validation_Duplicate" xml:space="preserve">
+    <value>{0} موجود بالفعل</value>
+  </data>
+  <data name="Validation_InvalidValue" xml:space="preserve">
+    <value>قيمة غير صالحة لـ {0}</value>
+  </data>
+
   <!-- رسائل عامة -->
   <data name="General_Success" xml:space="preserve">
     <value>تمت العملية بنجاح</value>
@@ -199,5 +231,11 @@
   </data>
   <data name="General_Forbidden" xml:space="preserve">
     <value>ليس لديك صلاحية للقيام بهذا الإجراء</value>
+  </data>
+  <data name="General_CannotDelete" xml:space="preserve">
+    <value>لا يمكن حذف المورد المرتبطببيانات أخرى</value>
+  </data>
+  <data name="General_InvalidOperation" xml:space="preserve">
+    <value>عملية غير صالحة</value>
   </data>
 </root>

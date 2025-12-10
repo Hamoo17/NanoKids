@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  
+  <!-- رسائل المصادقة -->
+  <data name="Auth_InvalidCredentials" xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة</value>
+  </data>
+  <data name="Auth_AccountDeactivated" xml:space="preserve">
+    <value>تم تعطيل الحساب</value>
+  </data>
+  <data name="Auth_LoginSuccess" xml:space="preserve">
+    <value>تم تسجيل الدخول بنجاح</value>
+  </data>
+  <data name="Auth_LogoutSuccess" xml:space="preserve">
+    <value>تم تسجيل الخروج بنجاح</value>
+  </data>
+  <data name="Auth_Unauthorized" xml:space="preserve">
+    <value>غير مصرح بالوصول</value>
+  </data>
+  <data name="Auth_TokenExpired" xml:space="preserve">
+    <value>انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى</value>
+  </data>
+  <data name="Auth_TokenRefreshed" xml:space="preserve">
+    <value>تم تحديث الرمز بنجاح</value>
+  </data>
+  <data name="Auth_InvalidRefreshToken" xml:space="preserve">
+    <value>رمز التحديث غير صالح أو منتهي الصلاحية</value>
+  </data>
+  
+  <!-- رسائل المستأجرين -->
+  <data name="Tenant_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على المستأجر</value>
+  </data>
+  <data name="Tenant_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_ActivateSuccess" xml:space="preserve">
+    <value>تم تفعيل المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_SuspendSuccess" xml:space="preserve">
+    <value>تم تعليق المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_CancelSuccess" xml:space="preserve">
+    <value>تم إلغاء المستأجر بنجاح</value>
+  </data>
+  <data name="Tenant_IdentifierExists" xml:space="preserve">
+    <value>معرّف المستأجر موجود بالفعل</value>
+  </data>
+  
+  <!-- رسائل الفروع -->
+  <data name="Branch_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على الفرع</value>
+  </data>
+  <data name="Branch_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء الفرع بنجاح</value>
+  </data>
+  <data name="Branch_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث الفرع بنجاح</value>
+  </data>
+  <data name="Branch_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف الفرع بنجاح</value>
+  </data>
+  <data name="Branch_LimitReached" xml:space="preserve">
+    <value>تم الوصول إلى الحد الأقصى للفروع. خطتك تسمح بـ {0} فرع/فروع إجمالاً</value>
+  </data>
+  <data name="Branch_CannotDelete" xml:space="preserve">
+    <value>لا يمكن حذف الفرع المرتبط ببيانات أخرى</value>
+  </data>
+  
+  <!-- رسائل الفصول -->
+  <data name="Class_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على الفصل</value>
+  </data>
+  <data name="Class_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء الفصل بنجاح</value>
+  </data>
+  <data name="Class_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث الفصل بنجاح</value>
+  </data>
+  <data name="Class_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف الفصل بنجاح</value>
+  </data>
+  
+  <!-- رسائل الطلاب -->
+  <data name="Student_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على الطالب</value>
+  </data>
+  <data name="Student_LimitReached" xml:space="preserve">
+    <value>تم الوصول إلى الحد الأقصى للطلاب في الخطة الحالية</value>
+  </data>
+  
+  <!-- رسائل المستخدمين -->
+  <data name="User_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على المستخدم</value>
+  </data>
+  <data name="User_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء المستخدم بنجاح</value>
+  </data>
+  <data name="User_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث المستخدم بنجاح</value>
+  </data>
+  <data name="User_DeactivateSuccess" xml:space="preserve">
+    <value>تم تعطيل المستخدم بنجاح</value>
+  </data>
+  <data name="User_PasswordChangeSuccess" xml:space="preserve">
+    <value>تم تغيير كلمة المرور بنجاح</value>
+  </data>
+  
+  <!-- رسائل التحقق -->
+  <data name="Validation_Required" xml:space="preserve">
+    <value>{0} مطلوب</value>
+  </data>
+  <data name="Validation_InvalidEmail" xml:space="preserve">
+    <value>عنوان البريد الإلكتروني غير صالح</value>
+  </data>
+  <data name="Validation_MinLength" xml:space="preserve">
+    <value>{0} يجب أن يكون على الأقل {1} حرف/أحرف</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>{0} يجب ألا يتجاوز {1} حرف/أحرف</value>
+  </data>
+  <data name="Validation_Range" xml:space="preserve">
+    <value>{0} يجب أن يكون بين {1} و {2}</value>
+  </data>
+  
+  <!-- رسائل عامة -->
+  <data name="General_Success" xml:space="preserve">
+    <value>تمت العملية بنجاح</value>
+  </data>
+  <data name="General_Error" xml:space="preserve">
+    <value>حدث خطأ. يرجى المحاولة مرة أخرى</value>
+  </data>
+  <data name="General_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على المورد</value>
+  </data>
+  <data name="General_Forbidden" xml:space="preserve">
+    <value>ليس لديك صلاحية للقيام بهذا الإجراء</value>
+  </data>
+</root>

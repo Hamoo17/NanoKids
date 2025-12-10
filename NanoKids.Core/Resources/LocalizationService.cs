@@ -83,6 +83,15 @@ public static class MessageKeys
     // Student
     public const string StudentNotFound = "Student_NotFound";
     public const string StudentLimitReached = "Student_LimitReached";
+    public const string StudentCreateSuccess = "Student_CreateSuccess";
+    public const string StudentUpdateSuccess = "Student_UpdateSuccess";
+    public const string StudentDeleteSuccess = "Student_DeleteSuccess";
+
+    // Staff
+    public const string StaffNotFound = "Staff_NotFound";
+    public const string StaffCreateSuccess = "Staff_CreateSuccess";
+    public const string StaffUpdateSuccess = "Staff_UpdateSuccess";
+    public const string StaffDeleteSuccess = "Staff_DeleteSuccess";
 
     // User
     public const string UserNotFound = "User_NotFound";
@@ -97,10 +106,16 @@ public static class MessageKeys
     public const string ValidationMinLength = "Validation_MinLength";
     public const string ValidationMaxLength = "Validation_MaxLength";
     public const string ValidationRange = "Validation_Range";
+    public const string ValidationInvalidFormat = "Validation_InvalidFormat";
+    public const string ValidationDuplicate = "Validation_Duplicate";
+    public const string ValidationInvalidValue = "Validation_InvalidValue";
 
     // General
     public const string GeneralSuccess = "General_Success";
     public const string GeneralError = "General_Error";
     public const string GeneralNotFound = "General_NotFound";
     public const string GeneralForbidden = "General_Forbidden";
+    public const string GeneralCannotDelete = "General_CannotDelete";
+    public const string GeneralInvalidOperation = "General_InvalidOperation";
 }
+
