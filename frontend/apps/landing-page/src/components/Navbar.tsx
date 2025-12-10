@@ -1,19 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isRtl, setIsRtl] = useState(false);
+  const t = useTranslations('nav');
+
+  useEffect(() => {
+    // Check initial RTL state
+    setIsRtl(document.documentElement.dir === 'rtl');
+
+    // Watch for dir changes
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === 'dir') {
+          setIsRtl(document.documentElement.dir === 'rtl');
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, { attributes: true });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className={`flex items-center ${isRtl ? 'gap-2 flex-row-reverse' : 'gap-2'}`}>
             <Image 
               src="/Logo_Icon_Only.png" 
               alt="NanoKids Icon" 
@@ -31,24 +52,25 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className={`hidden md:flex items-center ${isRtl ? 'gap-8 flex-row-reverse' : 'gap-8'}`}>
             <Link href="#features" className="text-gray-600 hover:text-blue-400 font-medium transition-colors">
-              Features
+              {t('features')}
             </Link>
             <Link href="#pricing" className="text-gray-600 hover:text-blue-400 font-medium transition-colors">
-              Pricing
+              {t('pricing')}
             </Link>
             <Link href="#testimonials" className="text-gray-600 hover:text-blue-400 font-medium transition-colors">
-              Testimonials
+              {t('testimonials')}
             </Link>
             <Link href="#faq" className="text-gray-600 hover:text-blue-400 font-medium transition-colors">
-              FAQ
+              {t('faq')}
             </Link>
             <Link href="/login" className="text-gray-600 hover:text-blue-400 font-medium transition-colors">
-              Login
+              {t('login')}
             </Link>
+            <LanguageSwitcher />
             <Link href="/signup" className="btn-primary">
-              Get Started
+              {t('getStarted')}
             </Link>
           </div>
 
@@ -65,24 +87,27 @@ export function Navbar() {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
-          <div className="px-4 py-6 space-y-4">
+          <div className={`px-4 py-6 space-y-4 ${isRtl ? 'text-right' : 'text-left'}`}>
             <Link href="#features" className="block text-gray-600 hover:text-blue-400 font-medium" onClick={() => setIsOpen(false)}>
-              Features
+              {t('features')}
             </Link>
             <Link href="#pricing" className="block text-gray-600 hover:text-blue-400 font-medium" onClick={() => setIsOpen(false)}>
-              Pricing
+              {t('pricing')}
             </Link>
             <Link href="#testimonials" className="block text-gray-600 hover:text-blue-400 font-medium" onClick={() => setIsOpen(false)}>
-              Testimonials
+              {t('testimonials')}
             </Link>
             <Link href="#faq" className="block text-gray-600 hover:text-blue-400 font-medium" onClick={() => setIsOpen(false)}>
-              FAQ
+              {t('faq')}
             </Link>
             <Link href="/login" className="block text-gray-600 hover:text-blue-400 font-medium" onClick={() => setIsOpen(false)}>
-              Login
+              {t('login')}
             </Link>
+            <div className="pt-2">
+              <LanguageSwitcher />
+            </div>
             <Link href="/signup" className="btn-primary block text-center" onClick={() => setIsOpen(false)}>
-              Get Started
+              {t('getStarted')}
             </Link>
           </div>
         </div>

@@ -285,6 +285,9 @@ if (app.Environment.IsDevelopment())
 // CORS - MUST be before authentication/authorization
 app.UseCors();
 
+// Localization - Set culture based on Accept-Language header
+app.UseNanoKidsLocalization();
+
 // Multi-tenant middleware - MUST be before UseAuthentication/UseAuthorization
 app.UseMultiTenant();
 

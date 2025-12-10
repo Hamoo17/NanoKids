@@ -7,6 +7,7 @@ using NanoKids.Application.Auth.DTOs;
 using NanoKids.Application.Common.Models;
 using NanoKids.Infrastructure.Identity;
 using NanoKids.Infrastructure.Services;
+using NanoKids.Core.Resources;
 
 namespace NanoKids.Api.Controllers;
 
@@ -50,17 +51,23 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<Result<LoginResponse>>> Login([FromBody] LoginRequest request)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null || !user.IsActive)
+        if (user is null)
         {
-            _logger.LogWarning("Login failed: User not found or inactive - {Email}", request.Email);
-            return Unauthorized(Result<LoginResponse>.Fail("Invalid email or password"));
+            _logger.LogWarning("Login failed: User not found - {Email}", request.Email);
+            return Unauthorized(Result<LoginResponse>.Fail(LocalizationService.GetMessage(MessageKeys.AuthInvalidCredentials)));
+        }
+
+        if (!user.IsActive)
+        {
+            _logger.LogWarning("Login failed: User inactive - {Email}", request.Email);
+            return Unauthorized(Result<LoginResponse>.Fail(LocalizationService.GetMessage(MessageKeys.AuthAccountDeactivated)));
         }
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
         if (!result.Succeeded)
         {
             _logger.LogWarning("Login failed: Invalid password - {Email}", request.Email);
-            return Unauthorized(Result<LoginResponse>.Fail("Invalid email or password"));
+            return Unauthorized(Result<LoginResponse>.Fail(LocalizationService.GetMessage(MessageKeys.AuthInvalidCredentials)));
         }
 
         var roles = await _userManager.GetRolesAsync(user);

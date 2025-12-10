@@ -75,11 +75,46 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', 'Open Sans', sans-serif;
   }
+  
+  /* Font configuration - use CSS variables from Next.js fonts */
+  html {
+    font-family: var(--font-inter), 'Inter', 'Open Sans', sans-serif;
+  }
+  
+  /* Use Cairo font for Arabic */
+  html[dir="rtl"],
+  html[lang="ar"] {
+    font-family: var(--font-cairo), 'Cairo', system-ui, sans-serif;
+  }
+  
+  /* Ensure all body text uses Cairo in RTL mode */
+  html[dir="rtl"] body,
+  html[lang="ar"] body,
+  html[dir="rtl"] *,
+  html[lang="ar"] * {
+    font-family: var(--font-cairo), 'Cairo', system-ui, sans-serif;
+  }
+  
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Nunito', 'Quicksand', sans-serif;
     font-weight: 700;
+  }
+  
+  /* Use Cairo for Arabic headings too */
+  html[dir="rtl"] h1, 
+  html[dir="rtl"] h2, 
+  html[dir="rtl"] h3, 
+  html[dir="rtl"] h4, 
+  html[dir="rtl"] h5, 
+  html[dir="rtl"] h6,
+  html[lang="ar"] h1,
+  html[lang="ar"] h2,
+  html[lang="ar"] h3,
+  html[lang="ar"] h4,
+  html[lang="ar"] h5,
+  html[lang="ar"] h6 {
+    font-family: var(--font-cairo), 'Cairo', system-ui, sans-serif;
   }
 }
 
@@ -100,4 +135,47 @@
   .section-padding {
     @apply py-20 md:py-32;
   }
+}
+
+/* RTL Support */
+html[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Fix for flex layouts in RTL - navbar needs special handling */
+html[dir="rtl"] .navbar-links {
+  flex-direction: row-reverse;
+}
+
+/* Fix space utilities in RTL */
+html[dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+html[dir="rtl"] .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+html[dir="rtl"] .space-x-8 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+/* Fix text alignment */
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+/* Center text should stay centered */
+html[dir="rtl"] .text-center {
+  text-align: center;
 }

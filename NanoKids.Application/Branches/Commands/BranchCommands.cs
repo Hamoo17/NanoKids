@@ -3,6 +3,7 @@ using NanoKids.Application.Branches.DTOs;
 using NanoKids.Application.Common.Models;
 using NanoKids.Core.Entities;
 using NanoKids.Core.Interfaces;
+using NanoKids.Core.Resources;
 
 namespace NanoKids.Application.Branches.Commands;
 
@@ -44,7 +45,8 @@ public class CreateBranchCommandHandler
             var currentCount = await _branchRepository.GetActiveBranchCountAsync();
             if (currentCount >= settings.BranchLimit)
             {
-                return Result<BranchDto>.Fail($"Branch limit reached. Your plan allows {settings.BranchLimit} branch(es) total.");
+                var message = LocalizationService.GetMessage(MessageKeys.BranchLimitReached, null, settings.BranchLimit);
+                return Result<BranchDto>.Fail(message);
             }
         }
 

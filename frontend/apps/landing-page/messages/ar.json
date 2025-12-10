@@ -1,0 +1,143 @@
+{
+  "hero": {
+    "heading": "إدارة روضتك بكل سهولة",
+    "subheading": "مستقبل إدارة التعليم المبكر",
+    "description": "أدر تسجيل الطلاب، الموظفين، جداول الفصول، والتواصل مع أولياء الأمور من منصة واحدة قوية.",
+    "primaryButton": "ابدأ مجاناً",
+    "secondaryButton": "شاهد العرض التوضيحي",
+    "imageCaption": "أدر بثقة",
+    "stats": {
+      "students": "+10,000",
+      "studentsLabel": "طالب سعيد",
+      "kindergartens": "+500",
+      "kindergartensLabel": "روضة",
+      "satisfaction": "99%",
+      "satisfactionLabel": "نسبة الرضا"
+    }
+  },
+  "nav": {
+    "features": "الميزات",
+    "pricing": "الأسعار",
+    "testimonials": "آراء العملاء",
+    "faq": "الأسئلة الشائعة",
+    "login": "تسجيل الدخول",
+    "getStarted": "ابدأ الآن"
+  },
+  "features": {
+    "title": "كل ما تحتاجه لإدارة روضتك",
+    "subtitle": "ميزات قوية",
+    "studentManagement": {
+      "title": "إدارة الطلاب",
+      "description": "تتبع معلومات الطلاب، التسجيل، الحضور، وتقارير التقدم في نظام مركزي واحد."
+    },
+    "staffManagement": {
+      "title": "إدارة الموظفين",
+      "description": "أدر فريق التدريس والإدارة مع صلاحيات الوصول وتتبع الأداء."
+    },
+    "classScheduling": {
+      "title": "جدولة الفصول",
+      "description": "إنشاء وإدارة جداول الفصول، تعيين المعلمين، وتحسين استخدام الفصول الدراسية."
+    },
+    "parentCommunication": {
+      "title": "التواصل مع أولياء الأمور",
+      "description": "أبقِ أولياء الأمور على اطلاع مع الإشعارات التلقائية وتقارير التقدم والمراسلة."
+    },
+    "billing": {
+      "title": "الفوترة والحسابات",
+      "description": "فواتير تلقائية، تتبع المدفوعات، وتقارير مالية بسيطة."
+    },
+    "multiLocation": {
+      "title": "دعم الفروع المتعددة",
+      "description": "أدر فروع متعددة من لوحة تحكم واحدة مع التحكم المركزي."
+    }
+  },
+  "pricing": {
+    "title": "أسعار بسيطة وشفافة",
+    "subtitle": "اختر الخطة المناسبة لاحتياجاتك",
+    "monthly": "شهري",
+    "annually": "سنوي",
+    "save20": "وفر 20%",
+    "starter": {
+      "name": "المبتدئ",
+      "price": "$29",
+      "period": "/شهرياً",
+      "description": "مثالي للروضات الصغيرة",
+      "features": {
+        "students": "حتى 50 طالب",
+        "staff": "حتى 10 موظفين",
+        "branches": "فرع واحد",
+        "storage": "5 جيجابايت تخزين",
+        "support": "دعم عبر البريد الإلكتروني"
+      }
+    },
+    "professional": {
+      "name": "المحترف",
+      "price": "$79",
+      "period": "/شهرياً",
+      "description": "للروضات المتنامية",
+      "features": {
+        "students": "حتى 200 طالب",
+        "staff": "حتى 50 موظف",
+        "branches": "3 فروع",
+        "storage": "25 جيجابايت تخزين",
+        "support": "دعم ذو أولوية",
+        "reporting": "تقارير متقدمة"
+      },
+      "popular": "الأكثر شعبية"
+    },
+    "enterprise": {
+      "name": "المؤسسات",
+      "price": "$199",
+      "period": "/شهرياً",
+      "description": "للمؤسسات الكبيرة",
+      "features": {
+        "students": "طلاب غير محدودين",
+        "staff": "موظفين غير محدودين",
+        "branches": "10 فروع",
+        "storage": "100 جيجابايت تخزين",
+        "support": "دعم متواصل 24/7",
+        "reporting": "تقارير مخصصة",
+        "api": "وصول API"
+      }
+    },
+    "selectPlan": "اختر الخطة",
+    "currentPlan": "الخطة الحالية"
+  },
+  "testimonials": {
+    "title": "ماذا يقول عملاؤنا",
+    "subtitle": "موثوق به من قبل الروضات حول العالم"
+  },
+  "faq": {
+    "title": "الأسئلة الشائعة",
+    "subtitle": "كل ما تحتاج إلى معرفته"
+  },
+  "cta": {
+    "title": "هل أنت مستعد لتحويل روضتك؟",
+    "subtitle": "انضم إلى مئات الروضات التي تستخدم بالفعل NanoKids",
+    "getStarted": "ابدأ التجربة المجانية",
+    "contactSales": "اتصل بالمبيعات"
+  },
+  "footer": {
+    "product": "المنتج",
+    "features": "الميزات",
+    "pricing": "الأسعار",
+    "security": "الأمان",
+    "company": "الشركة",
+    "about": "من نحن",
+    "careers": "الوظائف",
+    "contact": "اتصل بنا",
+    "support": "الدعم",
+    "help": "مركز المساعدة",
+    "documentation": "التوثيق",
+    "legal": "قانوني",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الخدمة",
+    "copyright": "© 2025 NanoKids. جميع الحقوق محفوظة."
+  },
+  "common": {
+    "learnMore": "اعرف المزيد",
+    "getStarted": "ابدأ الآن",
+    "contactUs": "اتصل بنا",
+    "readMore": "اقرأ المزيد"
+  }
+}

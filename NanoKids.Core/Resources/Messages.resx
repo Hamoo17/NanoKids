@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  
+  <!-- Authentication Messages -->
+  <data name="Auth_InvalidCredentials" xml:space="preserve">
+    <value>Invalid email or password</value>
+  </data>
+  <data name="Auth_AccountDeactivated" xml:space="preserve">
+    <value>Account has been deactivated</value>
+  </data>
+  <data name="Auth_LoginSuccess" xml:space="preserve">
+    <value>Login successful</value>
+  </data>
+  <data name="Auth_LogoutSuccess" xml:space="preserve">
+    <value>Logout successful</value>
+  </data>
+  <data name="Auth_Unauthorized" xml:space="preserve">
+    <value>Unauthorized access</value>
+  </data>
+  <data name="Auth_TokenExpired" xml:space="preserve">
+    <value>Session expired. Please login again</value>
+  </data>
+  <data name="Auth_TokenRefreshed" xml:space="preserve">
+    <value>Token refreshed successfully</value>
+  </data>
+  <data name="Auth_InvalidRefreshToken" xml:space="preserve">
+    <value>Invalid or expired refresh token</value>
+  </data>
+  
+  <!-- Tenant Messages -->
+  <data name="Tenant_NotFound" xml:space="preserve">
+    <value>Tenant not found</value>
+  </data>
+  <data name="Tenant_CreateSuccess" xml:space="preserve">
+    <value>Tenant created successfully</value>
+  </data>
+  <data name="Tenant_UpdateSuccess" xml:space="preserve">
+    <value>Tenant updated successfully</value>
+  </data>
+  <data name="Tenant_DeleteSuccess" xml:space="preserve">
+    <value>Tenant deleted successfully</value>
+  </data>
+  <data name="Tenant_ActivateSuccess" xml:space="preserve">
+    <value>Tenant activated successfully</value>
+  </data>
+  <data name="Tenant_SuspendSuccess" xml:space="preserve">
+    <value>Tenant suspended successfully</value>
+  </data>
+  <data name="Tenant_CancelSuccess" xml:space="preserve">
+    <value>Tenant cancelled successfully</value>
+  </data>
+  <data name="Tenant_IdentifierExists" xml:space="preserve">
+    <value>Tenant identifier already exists</value>
+  </data>
+  
+  <!-- Branch Messages -->
+  <data name="Branch_NotFound" xml:space="preserve">
+    <value>Branch not found</value>
+  </data>
+  <data name="Branch_CreateSuccess" xml:space="preserve">
+    <value>Branch created successfully</value>
+  </data>
+  <data name="Branch_UpdateSuccess" xml:space="preserve">
+    <value>Branch updated successfully</value>
+  </data>
+  <data name="Branch_DeleteSuccess" xml:space="preserve">
+    <value>Branch deleted successfully</value>
+  </data>
+  <data name="Branch_LimitReached" xml:space="preserve">
+    <value>Branch limit reached. Your plan allows {0} branch(es) total</value>
+  </data>
+  <data name="Branch_CannotDelete" xml:space="preserve">
+    <value>Cannot delete branch with associated data</value>
+  </data>
+  
+  <!-- Class Messages -->
+  <data name="Class_NotFound" xml:space="preserve">
+    <value>Class not found</value>
+  </data>
+  <data name="Class_CreateSuccess" xml:space="preserve">
+    <value>Class created successfully</value>
+  </data>
+  <data name="Class_UpdateSuccess" xml:space="preserve">
+    <value>Class updated successfully</value>
+  </data>
+  <data name="Class_DeleteSuccess" xml:space="preserve">
+    <value>Class deleted successfully</value>
+  </data>
+  
+  <!-- Student Messages -->
+  <data name="Student_NotFound" xml:space="preserve">
+    <value>Student not found</value>
+  </data>
+  <data name="Student_LimitReached" xml:space="preserve">
+    <value>Student limit reached for current plan</value>
+  </data>
+  
+  <!-- User Messages -->
+  <data name="User_NotFound" xml:space="preserve">
+    <value>User not found</value>
+  </data>
+  <data name="User_CreateSuccess" xml:space="preserve">
+    <value>User created successfully</value>
+  </data>
+  <data name="User_UpdateSuccess" xml:space="preserve">
+    <value>User updated successfully</value>
+  </data>
+  <data name="User_DeactivateSuccess" xml:space="preserve">
+    <value>User deactivated successfully</value>
+  </data>
+  <data name="User_PasswordChangeSuccess" xml:space="preserve">
+    <value>Password changed successfully</value>
+  </data>
+  
+  <!-- Validation Messages -->
+  <data name="Validation_Required" xml:space="preserve">
+    <value>{0} is required</value>
+  </data>
+  <data name="Validation_InvalidEmail" xml:space="preserve">
+    <value>Invalid email address</value>
+  </data>
+  <data name="Validation_MinLength" xml:space="preserve">
+    <value>{0} must be at least {1} characters</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>{0} must not exceed {1} characters</value>
+  </data>
+  <data name="Validation_Range" xml:space="preserve">
+    <value>{0} must be between {1} and {2}</value>
+  </data>
+  
+  <!-- General Messages -->
+  <data name="General_Success" xml:space="preserve">
+    <value>Operation completed successfully</value>
+  </data>
+  <data name="General_Error" xml:space="preserve">
+    <value>An error occurred. Please try again</value>
+  </data>
+  <data name="General_NotFound" xml:space="preserve">
+    <value>Resource not found</value>
+  </data>
+  <data name="General_Forbidden" xml:space="preserve">
+    <value>You don't have permission to perform this action</value>
+  </data>
+</root>

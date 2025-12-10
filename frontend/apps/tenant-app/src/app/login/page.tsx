@@ -4,6 +4,7 @@ import { useState, FormEvent, useEffect } from 'react';
 import { createApiClient } from '@nanokids/api-client';
 import { useRouter } from 'next/navigation';
 import { getApiBaseUrl, getTenantIdFromSubdomain } from '@/lib/api-utils';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -70,6 +71,10 @@ export default function LoginPage() {
           <p className="mt-2 text-center text-sm text-gray-600">
             Kindergarten Management System
           </p>
+        </div>
+        
+        <div className="flex justify-center">
+          <LanguageSwitcher />
         </div>
 
         {error && (

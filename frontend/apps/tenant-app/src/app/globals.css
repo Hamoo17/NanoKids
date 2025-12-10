@@ -65,4 +65,54 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Font family configuration */
+  html {
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
+  
+  /* Use Cairo font for Arabic */
+  html[dir="rtl"],
+  html[lang="ar"] {
+    font-family: var(--font-cairo), system-ui, sans-serif;
+  }
+  
+  /* Ensure all body text uses Cairo in RTL mode */
+  html[dir="rtl"] body,
+  html[lang="ar"] body,
+  html[dir="rtl"] *,
+  html[lang="ar"] * {
+    font-family: var(--font-cairo), system-ui, sans-serif;
+  }
+  
+  /* Force Cairo for Arabic Unicode ranges */
+  @supports (font-variation-settings: normal) {
+    html[dir="rtl"],
+    html[lang="ar"] {
+      font-feature-settings: 'liga' 1, 'calt' 1;
+    }
+  }
+}
+
+/* RTL Support */
+html[dir="rtl"] {
+  direction: rtl;
+}
+
+html[dir="ltr"] {
+  direction: ltr;
+}
+
+/* Logical properties for RTL-safe spacing */
+.ms-auto {
+  margin-inline-start: auto;
+}
+
+.me-auto {
+  margin-inline-end: auto;
+}
+
+/* Fix icons and arrows in RTL */
+html[dir="rtl"] .rotate-180-rtl {
+  transform: rotate(180deg);
 }

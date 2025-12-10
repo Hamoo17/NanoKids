@@ -1,0 +1,143 @@
+{
+  "hero": {
+    "heading": "Manage Your Kindergarten with Ease",
+    "subheading": "The Future of Early Childhood Education Management",
+    "description": "Streamline student enrollment, staff management, class scheduling, and parent communication all in one powerful platform.",
+    "primaryButton": "Get Started Free",
+    "secondaryButton": "Watch Demo",
+    "imageCaption": "Manage with Confidence",
+    "stats": {
+      "students": "10,000+",
+      "studentsLabel": "Happy Students",
+      "kindergartens": "500+",
+      "kindergartensLabel": "Kindergartens",
+      "satisfaction": "99%",
+      "satisfactionLabel": "Satisfaction"
+    }
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "testimonials": "Testimonials",
+    "faq": "FAQ",
+    "login": "Login",
+    "getStarted": "Get Started"
+  },
+  "features": {
+    "title": "Everything You Need to Run Your Kindergarten",
+    "subtitle": "Powerful Features",
+    "studentManagement": {
+      "title": "Student Management",
+      "description": "Track student information, enrollment, attendance, and progress reports in one centralized system."
+    },
+    "staffManagement": {
+      "title": "Staff Management",
+      "description": "Manage your teaching and administrative staff with role-based access and performance tracking."
+    },
+    "classScheduling": {
+      "title": "Class Scheduling",
+      "description": "Create and manage class schedules, assign teachers, and optimize classroom utilization."
+    },
+    "parentCommunication": {
+      "title": "Parent Communication",
+      "description": "Keep parents informed with automated notifications, progress reports, and messaging."
+    },
+    "billing": {
+      "title": "Billing & Invoicing",
+      "description": "Automated invoicing, payment tracking, and financial reporting made simple."
+    },
+    "multiLocation": {
+      "title": "Multi-Location Support",
+      "description": "Manage multiple branches from a single dashboard with centralized control."
+    }
+  },
+  "pricing": {
+    "title": "Simple, Transparent Pricing",
+    "subtitle": "Choose the plan that fits your needs",
+    "monthly": "Monthly",
+    "annually": "Annually",
+    "save20": "Save 20%",
+    "starter": {
+      "name": "Starter",
+      "price": "$29",
+      "period": "/month",
+      "description": "Perfect for small kindergartens",
+      "features": {
+        "students": "Up to 50 students",
+        "staff": "Up to 10 staff members",
+        "branches": "1 branch",
+        "storage": "5GB storage",
+        "support": "Email support"
+      }
+    },
+    "professional": {
+      "name": "Professional",
+      "price": "$79",
+      "period": "/month",
+      "description": "For growing kindergartens",
+      "features": {
+        "students": "Up to 200 students",
+        "staff": "Up to 50 staff members",
+        "branches": "3 branches",
+        "storage": "25GB storage",
+        "support": "Priority support",
+        "reporting": "Advanced reporting"
+      },
+      "popular": "Most Popular"
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "price": "$199",
+      "period": "/month",
+      "description": "For large organizations",
+      "features": {
+        "students": "Unlimited students",
+        "staff": "Unlimited staff",
+        "branches": "10 branches",
+        "storage": "100GB storage",
+        "support": "24/7 dedicated support",
+        "reporting": "Custom reporting",
+        "api": "API access"
+      }
+    },
+    "selectPlan": "Select Plan",
+    "currentPlan": "Current Plan"
+  },
+  "testimonials": {
+    "title": "What Our Customers Say",
+    "subtitle": "Trusted by Kindergartens Worldwide"
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know"
+  },
+  "cta": {
+    "title": "Ready to Transform Your Kindergarten?",
+    "subtitle": "Join hundreds of kindergartens already using NanoKids",
+    "getStarted": "Start Free Trial",
+    "contactSales": "Contact Sales"
+  },
+  "footer": {
+    "product": "Product",
+    "features": "Features",
+    "pricing": "Pricing",
+    "security": "Security",
+    "company": "Company",
+    "about": "About Us",
+    "careers": "Careers",
+    "contact": "Contact",
+    "support": "Support",
+    "help": "Help Center",
+    "documentation": "Documentation",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "copyright": "© 2025 NanoKids. All rights reserved."
+  },
+  "common": {
+    "learnMore": "Learn More",
+    "getStarted": "Get Started",
+    "contactUs": "Contact Us",
+    "readMore": "Read More"
+  }
+}

@@ -3,8 +3,10 @@
 import { useState, useEffect, ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { getApiBaseUrl } from '@/lib/api-utils';
 import { BranchSelector } from './BranchSelector';
+import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -13,12 +15,29 @@ interface AppLayoutProps {
 export default function AppLayout({ children }: AppLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations('navigation');
+  const tAuth = useTranslations('auth');
+  const tCommon = useTranslations('common');
   const [user, setUser] = useState<any>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false); // Mobile: closed by default
   const [isDesktop, setIsDesktop] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isRtl, setIsRtl] = useState(() => {
+    // Initialize from localStorage if available (SSR safe)
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('NEXT_LOCALE') === 'ar';
+    }
+    return false;
+  });
 
   useEffect(() => {
+    // Check RTL from document
+    const checkRtl = () => {
+      const dir = document.documentElement.dir;
+      const locale = localStorage.getItem('NEXT_LOCALE');
+      setIsRtl(dir === 'rtl' || locale === 'ar');
+    };
+    
     // Check if desktop
     const checkDesktop = () => {
       setIsDesktop(window.innerWidth >= 1024);
@@ -28,7 +47,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
     };
     
     checkDesktop();
+    checkRtl();
     window.addEventListener('resize', checkDesktop);
+    
+    // Watch for dir changes
+    const observer = new MutationObserver(checkRtl);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
     
     const token = localStorage.getItem('tenant_token');
     const userStr = localStorage.getItem('tenant_user');
@@ -40,7 +64,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
     setUser(JSON.parse(userStr));
 
-    return () => window.removeEventListener('resize', checkDesktop);
+    return () => {
+      window.removeEventListener('resize', checkDesktop);
+      observer.disconnect();
+    };
   }, [router]);
 
   const handleLogout = () => {
@@ -50,7 +77,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   const navigation = [
     {
-      name: 'Dashboard',
+      name: t('dashboard'),
       href: '/dashboard',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,7 +86,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       ),
     },
     {
-      name: 'Users',
+      name: t('users'),
       href: '/users',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -68,7 +95,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       ),
     },
     {
-      name: 'Students',
+      name: t('students'),
       href: '/students',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +104,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       ),
     },
     {
-      name: 'Classes',
+      name: t('classes'),
       href: '/classes',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +113,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       ),
     },
     {
-      name: 'Branches',
+      name: t('branches'),
       href: '/dashboard/branches',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +126,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+        <div className="text-gray-600">{tCommon('loading')}</div>
       </div>
     );
   }
@@ -121,35 +148,40 @@ export default function AppLayout({ children }: AppLayoutProps) {
       )}
 
       {/* App Bar */}
-      <header className="fixed top-0 left-0 right-0 h-14 sm:h-16 bg-white shadow-md z-40 flex items-center px-3 sm:px-4">
+      <header className="fixed top-0 inset-x-0 h-14 sm:h-16 bg-white shadow-md z-40 flex items-center px-3 sm:px-4">
         <button
           onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-          className="mr-2 sm:mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
         >
           <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
-        <div className="flex-1 flex items-center gap-4">
+        <div className="flex-1 flex items-center gap-4 mx-2 sm:mx-4">
           <h1 className="text-base sm:text-xl font-bold text-green-600 truncate">{user.tenantName || 'NanoKids'}</h1>
         </div>
 
         {/* Branch Selector */}
-        <div className="hidden md:flex mr-4">
+        <div className="hidden md:flex">
           <BranchSelector />
+        </div>
+
+        {/* Language Switcher */}
+        <div className="mx-2 sm:mx-4">
+          <LanguageSwitcher />
         </div>
 
         {/* Account Menu */}
         <div className="relative">
           <button
             onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-            className="flex items-center space-x-2 p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-center gap-2 p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-green-600 flex items-center justify-center text-white font-semibold text-sm sm:text-base">
               {user.fullName?.charAt(0) || user.email?.charAt(0) || 'U'}
             </div>
-            <div className="hidden md:block text-left">
+            <div className="hidden md:block">
               <div className="text-xs sm:text-sm font-medium text-gray-700 truncate max-w-[120px]">{user.fullName || 'User'}</div>
               <div className="text-xs text-gray-500 truncate max-w-[120px]">{user.roles?.[0] || 'Staff'}</div>
             </div>
@@ -165,7 +197,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 className="fixed inset-0 z-40"
                 onClick={() => setIsAccountMenuOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+              <div className={`absolute ${isRtl ? 'left-0' : 'right-0'} mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50`}>
                 <div className="px-4 py-3 border-b border-gray-200">
                   <div className="text-sm font-medium text-gray-900 truncate">{user.fullName || 'User'}</div>
                   <div className="text-sm text-gray-500 truncate">{user.email}</div>
@@ -182,12 +214,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center"
+                  className="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
                 >
-                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                   </svg>
-                  Logout
+                  {tAuth('logout')}
                 </button>
               </div>
             </>
@@ -197,9 +229,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       {/* Drawer Sidebar */}
       <aside
-        className={`fixed top-14 sm:top-16 left-0 bottom-0 bg-white shadow-lg transition-transform duration-300 z-30 ${
-          isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${isDesktop ? 'w-64' : 'w-64'}`}
+        className={`fixed top-14 sm:top-16 bottom-0 bg-white shadow-lg transition-transform duration-300 z-30 w-64 ${
+          isRtl 
+            ? `right-0 ${isDrawerOpen ? 'translate-x-0' : 'translate-x-full'}`
+            : `left-0 ${isDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`
+        }`}
       >
         <nav className="mt-4 sm:mt-8 px-3 sm:px-4 space-y-1 sm:space-y-2">
           {navigation.map((item) => {
@@ -209,13 +243,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 key={item.name}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className={`flex items-center px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors ${
+                className={`flex items-center gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-colors ${
                   isActive
                     ? 'bg-green-600 text-white'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
-                <div className="mr-3">{item.icon}</div>
+                <div>{item.icon}</div>
                 <span className="font-medium text-sm sm:text-base">{item.name}</span>
               </Link>
             );
@@ -226,7 +260,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
       {/* Main Content */}
       <main
         className={`pt-14 sm:pt-16 transition-all duration-300 ${
-          isDrawerOpen && isDesktop ? 'lg:ml-64' : 'ml-0'
+          isDrawerOpen && isDesktop 
+            ? isRtl ? 'lg:mr-64' : 'lg:ml-64' 
+            : ''
         }`}
       >
         <div className="p-4 sm:p-6 lg:p-8">{children}</div>

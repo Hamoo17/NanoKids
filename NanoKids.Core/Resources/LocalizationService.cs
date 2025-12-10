@@ -1,0 +1,106 @@
+using System.Globalization;
+using System.Resources;
+
+namespace NanoKids.Core.Resources;
+
+/// <summary>
+/// Localization service for accessing translated messages
+/// </summary>
+public static class LocalizationService
+{
+    private static readonly ResourceManager ResourceManager = 
+        new ResourceManager("NanoKids.Core.Resources.Messages", typeof(LocalizationService).Assembly);
+
+    /// <summary>
+    /// Get localized message by key
+    /// </summary>
+    public static string GetMessage(string key, CultureInfo? culture = null)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        return ResourceManager.GetString(key, culture) ?? key;
+    }
+
+    /// <summary>
+    /// Get formatted localized message with parameters
+    /// </summary>
+    public static string GetMessage(string key, CultureInfo? culture = null, params object[] args)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        var message = ResourceManager.GetString(key, culture) ?? key;
+        return string.Format(message, args);
+    }
+
+    /// <summary>
+    /// Set current culture for the request
+    /// </summary>
+    public static void SetCulture(string cultureName)
+    {
+        var culture = new CultureInfo(cultureName);
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+    }
+}
+
+/// <summary>
+/// Message keys for strongly-typed access
+/// </summary>
+public static class MessageKeys
+{
+    // Authentication
+    public const string AuthInvalidCredentials = "Auth_InvalidCredentials";
+    public const string AuthAccountDeactivated = "Auth_AccountDeactivated";
+    public const string AuthLoginSuccess = "Auth_LoginSuccess";
+    public const string AuthLogoutSuccess = "Auth_LogoutSuccess";
+    public const string AuthUnauthorized = "Auth_Unauthorized";
+    public const string AuthTokenExpired = "Auth_TokenExpired";
+    public const string AuthTokenRefreshed = "Auth_TokenRefreshed";
+    public const string AuthInvalidRefreshToken = "Auth_InvalidRefreshToken";
+
+    // Tenant
+    public const string TenantNotFound = "Tenant_NotFound";
+    public const string TenantCreateSuccess = "Tenant_CreateSuccess";
+    public const string TenantUpdateSuccess = "Tenant_UpdateSuccess";
+    public const string TenantDeleteSuccess = "Tenant_DeleteSuccess";
+    public const string TenantActivateSuccess = "Tenant_ActivateSuccess";
+    public const string TenantSuspendSuccess = "Tenant_SuspendSuccess";
+    public const string TenantCancelSuccess = "Tenant_CancelSuccess";
+    public const string TenantIdentifierExists = "Tenant_IdentifierExists";
+
+    // Branch
+    public const string BranchNotFound = "Branch_NotFound";
+    public const string BranchCreateSuccess = "Branch_CreateSuccess";
+    public const string BranchUpdateSuccess = "Branch_UpdateSuccess";
+    public const string BranchDeleteSuccess = "Branch_DeleteSuccess";
+    public const string BranchLimitReached = "Branch_LimitReached";
+    public const string BranchCannotDelete = "Branch_CannotDelete";
+
+    // Class
+    public const string ClassNotFound = "Class_NotFound";
+    public const string ClassCreateSuccess = "Class_CreateSuccess";
+    public const string ClassUpdateSuccess = "Class_UpdateSuccess";
+    public const string ClassDeleteSuccess = "Class_DeleteSuccess";
+
+    // Student
+    public const string StudentNotFound = "Student_NotFound";
+    public const string StudentLimitReached = "Student_LimitReached";
+
+    // User
+    public const string UserNotFound = "User_NotFound";
+    public const string UserCreateSuccess = "User_CreateSuccess";
+    public const string UserUpdateSuccess = "User_UpdateSuccess";
+    public const string UserDeactivateSuccess = "User_DeactivateSuccess";
+    public const string UserPasswordChangeSuccess = "User_PasswordChangeSuccess";
+
+    // Validation
+    public const string ValidationRequired = "Validation_Required";
+    public const string ValidationInvalidEmail = "Validation_InvalidEmail";
+    public const string ValidationMinLength = "Validation_MinLength";
+    public const string ValidationMaxLength = "Validation_MaxLength";
+    public const string ValidationRange = "Validation_Range";
+
+    // General
+    public const string GeneralSuccess = "General_Success";
+    public const string GeneralError = "General_Error";
+    public const string GeneralNotFound = "General_NotFound";
+    public const string GeneralForbidden = "General_Forbidden";
+}

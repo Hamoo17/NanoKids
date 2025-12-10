@@ -65,8 +65,8 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ['Inter', 'Open Sans', 'sans-serif'],
-        heading: ['Nunito', 'Quicksand', 'sans-serif'],
+        sans: ['var(--font-inter)', 'var(--font-cairo)', 'Inter', 'Open Sans', 'sans-serif'],
+        heading: ['var(--font-cairo)', 'Nunito', 'Quicksand', 'sans-serif'],
       },
     },
   },

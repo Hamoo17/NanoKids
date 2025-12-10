@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { createApiClient } from '@nanokids/api-client';
 import { getApiBaseUrl } from '@/lib/api-utils';
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
+  const t = useTranslations('dashboard');
 
   useEffect(() => {
     const userStr = localStorage.getItem('tenant_user');
@@ -26,7 +28,7 @@ export default function DashboardPage() {
 
   const stats = [
     {
-      name: 'Total Students',
+      name: t('totalStudents'),
       value: '156',
       change: '+12%',
       changeType: 'increase',
@@ -39,7 +41,7 @@ export default function DashboardPage() {
       iconColor: 'text-blue-600',
     },
     {
-      name: 'Active Classes',
+      name: t('totalClasses'),
       value: '8',
       change: '+2',
       changeType: 'increase',
@@ -52,7 +54,7 @@ export default function DashboardPage() {
       iconColor: 'text-green-600',
     },
     {
-      name: 'Staff Members',
+      name: t('totalStaff'),
       value: '24',
       change: '+3',
       changeType: 'increase',
@@ -65,7 +67,7 @@ export default function DashboardPage() {
       iconColor: 'text-purple-600',
     },
     {
-      name: 'Attendance Rate',
+      name: t('attendanceRate'),
       value: '94%',
       change: '+2.5%',
       changeType: 'increase',
@@ -84,10 +86,10 @@ export default function DashboardPage() {
       {/* Welcome Section */}
       <div className="mb-6 sm:mb-8">
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
-          Welcome back, {user?.fullName?.split(' ')[0] || 'there'}! 👋
+          {t('welcome')}, {user?.fullName?.split(' ')[0] || ''}! 👋
         </h1>
         <p className="mt-2 text-sm sm:text-base text-gray-600">
-          Here's what's happening with your kindergarten today.
+          {t('welcomeMessage')}
         </p>
       </div>
 
@@ -105,7 +107,7 @@ export default function DashboardPage() {
                 <p className={`text-xs sm:text-sm mt-2 ${
                   stat.changeType === 'increase' ? 'text-green-600' : 'text-red-600'
                 }`}>
-                  {stat.change} from last month
+                  {stat.change} {t('fromLastMonth')}
                 </p>
               </div>
               <div className={`p-3 rounded-full ${stat.bgColor}`}>
@@ -120,15 +122,15 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Recent Activity */}
         <div className="bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Recent Activity</h3>
+          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">{t('recentActivity')}</h3>
           <div className="space-y-4">
             {[
-              { action: 'New student enrolled', student: 'Emma Johnson', time: '2 hours ago', type: 'enrollment' },
-              { action: 'Class completed', class: 'Rainbow Class', time: '4 hours ago', type: 'class' },
-              { action: 'Parent meeting scheduled', parent: 'John Smith', time: '5 hours ago', type: 'meeting' },
-              { action: 'Report card generated', student: 'Oliver Brown', time: '1 day ago', type: 'report' },
+              { action: t('newStudentEnrolled'), student: 'Emma Johnson', time: `2 ${t('hoursAgo')}`, type: 'enrollment' },
+              { action: t('classCompleted'), class: 'Rainbow Class', time: `4 ${t('hoursAgo')}`, type: 'class' },
+              { action: t('parentMeetingScheduled'), parent: 'John Smith', time: `5 ${t('hoursAgo')}`, type: 'meeting' },
+              { action: t('reportCardGenerated'), student: 'Oliver Brown', time: `1 ${t('dayAgo')}`, type: 'report' },
             ].map((activity, idx) => (
-              <div key={idx} className="flex items-start space-x-3 pb-4 border-b border-gray-100 last:border-0 last:pb-0">
+              <div key={idx} className="flex items-start gap-3 pb-4 border-b border-gray-100 last:border-0 last:pb-0">
                 <div className={`flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${
                   activity.type === 'enrollment' ? 'bg-green-100' :
                   activity.type === 'class' ? 'bg-blue-100' :
@@ -156,34 +158,34 @@ export default function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="bg-white rounded-lg sm:rounded-xl shadow p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Quick Actions</h3>
+          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4">{t('quickActions')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <button className="flex flex-col items-center justify-center p-4 sm:p-6 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all group">
               <svg className="w-8 h-8 sm:w-10 sm:h-10 text-gray-400 group-hover:text-green-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
               </svg>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-green-700">Add Student</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-green-700">{t('addStudent')}</span>
             </button>
 
             <button className="flex flex-col items-center justify-center p-4 sm:p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all group">
               <svg className="w-8 h-8 sm:w-10 sm:h-10 text-gray-400 group-hover:text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-blue-700">Take Attendance</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-blue-700">{t('takeAttendance')}</span>
             </button>
 
             <button className="flex flex-col items-center justify-center p-4 sm:p-6 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-all group">
               <svg className="w-8 h-8 sm:w-10 sm:h-10 text-gray-400 group-hover:text-purple-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-purple-700">Schedule Event</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-purple-700">{t('scheduleEvent')}</span>
             </button>
 
             <button className="flex flex-col items-center justify-center p-4 sm:p-6 border-2 border-gray-200 rounded-lg hover:border-yellow-500 hover:bg-yellow-50 transition-all group">
               <svg className="w-8 h-8 sm:w-10 sm:h-10 text-gray-400 group-hover:text-yellow-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-yellow-700">Generate Report</span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-yellow-700">{t('generateReport')}</span>
             </button>
           </div>
         </div>
