@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { Building2 } from 'lucide-react';
 import { useApiClient } from '@/lib/api-client';
+import { useBranchContext } from '@/contexts/BranchContext';
 import type { BranchDto } from '@nanokids/api-client';
 
 interface BranchSelectorProps {
@@ -19,6 +20,7 @@ interface BranchSelectorProps {
   allowAll?: boolean;
   placeholder?: string;
   className?: string;
+  filterBySelected?: boolean; // Only show branches selected in context
 }
 
 export function BranchSelector({ 
@@ -27,9 +29,11 @@ export function BranchSelector({
   onBranchChange, 
   allowAll = false, 
   placeholder = 'Select branch',
-  className 
+  className,
+  filterBySelected = false
 }: BranchSelectorProps) {
   const apiClient = useApiClient();
+  const { selectedBranches, isAllBranchesSelected } = useBranchContext();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -45,6 +49,35 @@ export function BranchSelector({
     }
   }, [value]);
 
+  // Re-filter branches when selectedBranches or filterBySelected changes
+  useEffect(() => {
+    const applyFilter = async () => {
+      try {
+        const result = await apiClient.branches.getMyBranches();
+
+        if (result.success && result.data) {
+          let filteredBranches = result.data;
+          
+          // Filter branches if filterBySelected is true and specific branches are selected
+          if (filterBySelected && !isAllBranchesSelected) {
+            const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+            if (actualSelectedBranches.length > 0) {
+              filteredBranches = result.data.filter(b => actualSelectedBranches.includes(b.id));
+            }
+          }
+          
+          setBranches(filteredBranches);
+        }
+      } catch (err: any) {
+        console.error('Failed to filter branches:', err);
+      }
+    };
+
+    if (filterBySelected) {
+      applyFilter();
+    }
+  }, [filterBySelected, isAllBranchesSelected, selectedBranches]);
+
   const loadBranches = async () => {
     try {
       setLoading(true);
@@ -53,7 +86,17 @@ export function BranchSelector({
       const result = await apiClient.branches.getMyBranches();
 
       if (result.success && result.data) {
-        setBranches(result.data);
+        let filteredBranches = result.data;
+        
+        // Filter branches if filterBySelected is true and specific branches are selected
+        if (filterBySelected && !isAllBranchesSelected) {
+          const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+          if (actualSelectedBranches.length > 0) {
+            filteredBranches = result.data.filter(b => actualSelectedBranches.includes(b.id));
+          }
+        }
+        
+        setBranches(filteredBranches);
 
         // Only auto-select if value is not provided (uncontrolled mode)
         if (value === undefined || value === '') {
@@ -67,13 +110,13 @@ export function BranchSelector({
             // If user has a branchId, select it by default
             if (user.branchId) {
               autoSelectedBranchId = user.branchId;
-            } else if (result.data.length > 0) {
+            } else if (filteredBranches.length > 0) {
               // If user is tenant admin (no branchId), select first branch
-              autoSelectedBranchId = result.data[0].id;
+              autoSelectedBranchId = filteredBranches[0].id;
             }
-          } else if (result.data.length > 0) {
+          } else if (filteredBranches.length > 0) {
             // Fallback: select first branch
-            autoSelectedBranchId = result.data[0].id;
+            autoSelectedBranchId = filteredBranches[0].id;
           }
 
           if (autoSelectedBranchId) {

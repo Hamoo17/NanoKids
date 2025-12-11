@@ -39,8 +39,13 @@ var ApiClient = class {
           config.headers["X-Tenant"] = tenantId;
         }
         const branchIds = this.config.getBranchIds?.();
+        console.log("[API Client] getBranchIds result:", branchIds);
+        console.log("[API Client] Request URL:", config.url);
         if (branchIds) {
           config.headers["X-Branch"] = branchIds;
+          console.log("[API Client] Added X-Branch header:", branchIds);
+        } else {
+          console.log("[API Client] No X-Branch header (All branches mode)");
         }
         return config;
       },
@@ -772,6 +777,7 @@ function createApiClient(config) {
     getRefreshToken: config?.getRefreshToken,
     setTokens: config?.setTokens,
     getTenantId: config?.getTenantId || (config?.tenantId ? () => config.tenantId || null : void 0),
+    getBranchIds: config?.getBranchIds,
     onUnauthorized: config?.onUnauthorized,
     authType: config?.authType
   };

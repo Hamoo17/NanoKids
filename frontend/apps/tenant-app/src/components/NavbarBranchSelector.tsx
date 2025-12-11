@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, Check, ChevronDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Building2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ import { useBranchContext } from '@/contexts/BranchContext';
 import type { BranchDto } from '@nanokids/api-client';
 
 export function NavbarBranchSelector() {
+  const router = useRouter();
   const apiClient = useApiClient();
   const {
     selectedBranches,
@@ -27,10 +29,37 @@ export function NavbarBranchSelector() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
+  const [refreshTimer, setRefreshTimer] = useState<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     loadBranches();
   }, []);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (refreshTimer) {
+        clearTimeout(refreshTimer);
+      }
+    };
+  }, [refreshTimer]);
+
+  const handleBranchToggle = (branchId: string) => {
+    toggleBranch(branchId);
+    
+    // Clear existing timer
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+    }
+    
+    // Set new timer to refresh after 2 seconds
+    const timer = setTimeout(() => {
+      console.log('[NavbarBranchSelector] Refreshing page data after branch selection');
+      router.refresh();
+    }, 2000);
+    
+    setRefreshTimer(timer);
+  };
 
   const loadBranches = async () => {
     try {
@@ -129,14 +158,9 @@ export function NavbarBranchSelector() {
         {/* All Branches Option */}
         <DropdownMenuCheckboxItem
           checked={isAllBranchesSelected}
-          onCheckedChange={() => toggleBranch('__all__')}
+          onCheckedChange={() => handleBranchToggle('__all__')}
           className="font-medium"
         >
-          <Check
-            className={`mr-2 h-4 w-4 ${
-              isAllBranchesSelected ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
           All Branches
         </DropdownMenuCheckboxItem>
 
@@ -149,13 +173,8 @@ export function NavbarBranchSelector() {
             <DropdownMenuCheckboxItem
               key={branch.id}
               checked={isSelected}
-              onCheckedChange={() => toggleBranch(branch.id)}
+              onCheckedChange={() => handleBranchToggle(branch.id)}
             >
-              <Check
-                className={`mr-2 h-4 w-4 ${
-                  isSelected ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
               <span className="truncate">{branch.name}</span>
             </DropdownMenuCheckboxItem>
           );

@@ -16,8 +16,10 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
+import { useBranchContext } from '@/contexts/BranchContext';
 import { BranchSelector } from '@/components/BranchSelector';
-import type { StudentDto, CreateStudentDto, UpdateStudentDto, ParentDto, LevelDto, ClassDto, BusDto } from '@nanokids/api-client';
+import { useRouter } from 'next/navigation';
+import type { StudentDto, CreateStudentDto, UpdateStudentDto, ParentDto, LevelDto, ClassDto, BusDto, BranchDto } from '@nanokids/api-client';
 
 // ========================================
 // Type Definitions
@@ -55,6 +57,8 @@ export default function StudentsPage() {
   
   // API Client
   const apiClient = useApiClient();
+  const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
+  const router = useRouter();
   
   // ========================================
   // State Management
@@ -62,6 +66,7 @@ export default function StudentsPage() {
   
   // Data state
   const [students, setStudents] = useState<StudentDto[]>([]);
+  const [branches, setBranches] = useState<BranchDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   
@@ -71,7 +76,7 @@ export default function StudentsPage() {
   
   // Filter state
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   const [filterGender, setFilterGender] = useState<string>('');
   const [filterIsActive, setFilterIsActive] = useState<boolean | ''>('');
   
@@ -139,6 +144,17 @@ export default function StudentsPage() {
     }
   };
 
+  const loadBranches = async () => {
+    try {
+      const result = await apiClient.branches.getBranches({ pageSize: 100 });
+      if (result.success && result.data) {
+        setBranches(result.data.items);
+      }
+    } catch (error) {
+      console.error('Failed to load branches:', error);
+    }
+  };
+
   const loadRelationships = async () => {
     try {
       // Load parents
@@ -170,8 +186,30 @@ export default function StudentsPage() {
   };
 
   useEffect(() => {
+    loadBranches();
+    loadRelationships();
+    // Sync filter with context on mount
+    if (isAllBranchesSelected || selectedBranches.length > 1) {
+      setFilterBranchId('__all__');
+    } else if (selectedBranches.length === 1) {
+      setFilterBranchId(selectedBranches[0]);
+    }
+  }, []);
+
+  useEffect(() => {
     loadStudents();
   }, [page, rowsPerPage, searchTerm, filterBranchId, filterGender, filterIsActive]);
+
+  // Refresh data when branch selection changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.refresh();
+      loadBranches();
+      loadStudents();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [selectedBranches]);
 
   useEffect(() => {
     loadRelationships();
@@ -215,7 +253,12 @@ export default function StudentsPage() {
         busId: student.busId || '',
       });
     } else {
-      // Create mode
+      // Create mode - auto-select single branch if only one selected
+      const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+      const autoSelectedBranch = !isAllBranchesSelected && actualSelectedBranches.length === 1 
+        ? actualSelectedBranches[0] 
+        : '';
+      
       setEditingStudent(null);
       setFormData({
         firstName: '',
@@ -227,7 +270,7 @@ export default function StudentsPage() {
         period: 'FullDay',
         address: '',
         isActive: true,
-        branchId: '',
+        branchId: autoSelectedBranch,
         parentId: '',
         levelId: '',
         classId: '',
@@ -446,7 +489,7 @@ export default function StudentsPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${hasMultipleBranches ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
             {/* Search */}
             <div className="md:col-span-2">
               <div className="relative">
@@ -461,14 +504,17 @@ export default function StudentsPage() {
             </div>
 
             {/* Branch Filter */}
-            <div>
-              <BranchSelector
-                value={filterBranchId}
-                onChange={(value) => setFilterBranchId(value)}
-                allowAll={true}
-                placeholder={t('allBranches')}
-              />
-            </div>
+            {hasMultipleBranches && (
+              <div>
+                <BranchSelector
+                  value={filterBranchId}
+                  onChange={(value) => setFilterBranchId(value)}
+                  allowAll={true}
+                  placeholder={t('allBranches')}
+                  filterBySelected={true}
+                />
+              </div>
+            )}
 
             {/* Gender Filter */}
             <div>
@@ -524,6 +570,7 @@ export default function StudentsPage() {
                 <TableHead>{t('gender')}</TableHead>
                 <TableHead>{t('parent')}</TableHead>
                 <TableHead>{t('class')}</TableHead>
+                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
                 <TableHead>{t('isActive')}</TableHead>
                 <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
@@ -531,13 +578,13 @@ export default function StudentsPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8">
+                  <TableCell colSpan={hasMultipleBranches ? 9 : 8} className="text-center py-8">
                     {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : students.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={hasMultipleBranches ? 9 : 8} className="text-center py-8 text-gray-500">
                     {t('noStudents')}
                   </TableCell>
                 </TableRow>
@@ -557,6 +604,7 @@ export default function StudentsPage() {
                     <TableCell>{t(`gender${student.gender}`)}</TableCell>
                     <TableCell>{student.parentName || '-'}</TableCell>
                     <TableCell>{student.className || '-'}</TableCell>
+                    {hasMultipleBranches && <TableCell>{student.branchName}</TableCell>}
                     <TableCell>
                       <Badge variant={student.isActive ? 'default' : 'secondary'}>
                         {student.isActive ? tCommon('active') : tCommon('inactive')}
@@ -905,11 +953,21 @@ export default function StudentsPage() {
             {!editingStudent && (
               <div className="grid gap-2">
                 <Label htmlFor="branchId">{t('branch')} *</Label>
-                <BranchSelector
-                  value={formData.branchId}
-                  onChange={(value) => setFormData({ ...formData, branchId: value })}
-                  className={formErrors.branchId ? 'border-red-500' : ''}
-                />
+                {!hasMultipleBranches ? (
+                  <Input
+                    id="branchId"
+                    value={branches.find(b => b.id === formData.branchId)?.name || 'Loading...'}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                ) : (
+                  <BranchSelector
+                    value={formData.branchId}
+                    onChange={(value) => setFormData({ ...formData, branchId: value })}
+                    className={formErrors.branchId ? 'border-red-500' : ''}
+                    filterBySelected={true}
+                  />
+                )}
                 {formErrors.branchId && (
                   <p className="text-sm text-red-500">{formErrors.branchId}</p>
                 )}

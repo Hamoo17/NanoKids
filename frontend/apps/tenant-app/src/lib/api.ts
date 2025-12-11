@@ -3,30 +3,36 @@ import { useRouter } from 'next/navigation';
 
 /**
  * Get tenant ID from subdomain or localStorage.
- * Format: tenant.domain.com -> "tenant"
+ * Format: tenant.domain.com -> "tenant" OR tenant.localhost -> "tenant"
  */
 export function getTenantId(): string | null {
   if (typeof window === 'undefined') return null;
   
   const hostname = window.location.hostname;
   
-  // Localhost: use from localStorage
+  // Check if using plain localhost without subdomain
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     return localStorage.getItem('tenantId');
   }
   
-  // Production: extract from subdomain
+  // Extract subdomain (works for both localhost and production)
+  // tenant.localhost -> "tenant"
+  // tenant.nanokids.online -> "tenant"
   const parts = hostname.split('.');
-  if (parts.length >= 3) {
-    return parts[0]; // First part is tenant ID
+  if (parts.length >= 2) {
+    // Check if last part is 'localhost' or a TLD
+    const lastPart = parts[parts.length - 1];
+    if (lastPart === 'localhost' || parts.length >= 3) {
+      return parts[0]; // First part is tenant ID
+    }
   }
   
-  return null;
+  return localStorage.getItem('tenantId');
 }
 
 /**
  * Get API base URL based on environment.
- * Localhost: use env variable
+ * Localhost: use env variable (supports tenant.localhost)
  * Production: construct from subdomain
  */
 export function getApiBaseUrl(): string {
@@ -36,14 +42,20 @@ export function getApiBaseUrl(): string {
   
   const hostname = window.location.hostname;
   
-  // Localhost: use environment variable
+  // Plain localhost without subdomain
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5072';
   }
   
-  // Production: construct API URL from subdomain
-  // tenant.nanokids.com -> tenant.api.nanokids.com
+  // Check if using localhost with subdomain (tenant.localhost)
   const parts = hostname.split('.');
+  if (parts[parts.length - 1] === 'localhost') {
+    // Development with subdomain: tenant.localhost -> use env variable
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5072';
+  }
+  
+  // Production: construct API URL from subdomain
+  // tenant.nanokids.online -> tenant.api.nanokids.online
   if (parts.length >= 3) {
     const tenantId = parts[0];
     const domain = parts.slice(1).join('.');

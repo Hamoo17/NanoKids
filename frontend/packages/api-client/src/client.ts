@@ -51,8 +51,13 @@ export class ApiClient {
 
         // Add X-Branch header for multi-branch filtering
         const branchIds = this.config.getBranchIds?.();
+        console.log('[API Client] getBranchIds result:', branchIds);
+        console.log('[API Client] Request URL:', config.url);
         if (branchIds) {
           config.headers['X-Branch'] = branchIds;
+          console.log('[API Client] Added X-Branch header:', branchIds);
+        } else {
+          console.log('[API Client] No X-Branch header (All branches mode)');
         }
 
         return config;

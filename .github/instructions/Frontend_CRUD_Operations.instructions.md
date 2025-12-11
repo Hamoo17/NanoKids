@@ -506,6 +506,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
 import { BranchSelector } from '@/components/BranchSelector';
+import { BranchFilterIndicator } from '@/components/BranchFilterIndicator';
 import type { YourEntityDto, CreateYourEntityDto, UpdateYourEntityDto } from '@nanokids/api-client';
 
 // ========================================
@@ -805,6 +806,9 @@ export default function YourEntitiesPage() {
         </Button>
       </div>
 
+      {/* Branch Filter Indicator - Shows when specific branches are selected */}
+      <BranchFilterIndicator />
+
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
@@ -1074,6 +1078,7 @@ export default function YourEntitiesPage() {
                   value={formData.branchId}
                   onChange={(value) => setFormData({ ...formData, branchId: value })}
                   className={formErrors.branchId ? 'border-red-500' : ''}
+                  filterBySelected={true}
                 />
                 {formErrors.branchId && (
                   <p className="text-sm text-red-500">{formErrors.branchId}</p>

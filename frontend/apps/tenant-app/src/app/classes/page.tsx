@@ -11,8 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
+import { useBranchContext } from '@/contexts/BranchContext';
 import { BranchSelector } from '@/components/BranchSelector';
-import type { ClassDto, CreateClassDto, UpdateClassDto, LevelDto } from '@nanokids/api-client';
+import type { ClassDto, CreateClassDto, UpdateClassDto, LevelDto, BranchDto } from '@nanokids/api-client';
 
 const AGE_GROUPS = [
   { value: 'Infant', label: 'Infant (0-1 years)' },
@@ -34,6 +35,7 @@ interface ClassFormData {
 
 export default function ClassesPage() {
   const apiClient = useApiClient();
+  const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
   const [classes, setClasses] = useState<ClassDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -41,8 +43,9 @@ export default function ClassesPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterActive, setFilterActive] = useState<boolean | ''>('');
-  const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   const [levels, setLevels] = useState<LevelDto[]>([]);
+  const [branches, setBranches] = useState<BranchDto[]>([]);
   
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -100,9 +103,43 @@ export default function ClassesPage() {
     }
   };
 
+  const loadBranches = async () => {
+    try {
+      const result = await apiClient.branches.getBranches({
+        pageSize: 100,
+      });
+      if (result.success && result.data) {
+        setBranches(result.data.items);
+      }
+    } catch (error) {
+      console.error('Failed to load branches:', error);
+    }
+  };
+
+  useEffect(() => {
+    loadBranches();
+    // Sync filter with context on mount
+    if (isAllBranchesSelected || selectedBranches.length > 1) {
+      setFilterBranchId('__all__');
+    } else if (selectedBranches.length === 1) {
+      setFilterBranchId(selectedBranches[0]);
+    }
+  }, []);
+
   useEffect(() => {
     loadClasses();
   }, [page, rowsPerPage, searchTerm, filterActive, filterBranchId]);
+
+  // Refresh data when branch selection changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.refresh();
+      loadBranches();
+      loadClasses();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [selectedBranches]);
 
   useEffect(() => {
     if (formData.branchId) {
@@ -133,13 +170,19 @@ export default function ClassesPage() {
         isActive: classItem.isActive,
       });
     } else {
+      // Create mode - auto-select single branch if only one selected
+      const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+      const autoSelectedBranch = !isAllBranchesSelected && actualSelectedBranches.length === 1 
+        ? actualSelectedBranches[0] 
+        : '';
+      
       setEditingClass(null);
       setFormData({
         name: '',
         description: '',
         capacity: 20,
         ageGroup: 'PreSchool',
-        branchId: '',
+        branchId: autoSelectedBranch,
         levelId: '',
         teacherId: '',
         isActive: true,
@@ -276,7 +319,7 @@ export default function ClassesPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${hasMultipleBranches ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
             <div className="md:col-span-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -288,14 +331,17 @@ export default function ClassesPage() {
                 />
               </div>
             </div>
-            <div>
-              <BranchSelector
-                value={filterBranchId}
-                onChange={(value) => setFilterBranchId(value)}
-                allowAll={true}
-                placeholder="All Branches"
-              />
-            </div>
+            {hasMultipleBranches && (
+              <div>
+                <BranchSelector
+                  value={filterBranchId}
+                  onChange={(value) => setFilterBranchId(value)}
+                  allowAll={true}
+                  placeholder="All Branches"
+                  filterBySelected={true}
+                />
+              </div>
+            )}
             <div>
               <Select value={filterActive === '' ? 'all' : String(filterActive)} onValueChange={(value) => setFilterActive(value === 'all' ? '' : value === 'true')}>
                 <SelectTrigger>
@@ -328,7 +374,7 @@ export default function ClassesPage() {
                 <TableHead className="text-center">Capacity</TableHead>
                 <TableHead className="text-center">Students</TableHead>
                 <TableHead>Teacher</TableHead>
-                <TableHead>Branch</TableHead>
+                {hasMultipleBranches && <TableHead>Branch</TableHead>}
                 <TableHead className="text-center">Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -336,13 +382,13 @@ export default function ClassesPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8">
+                  <TableCell colSpan={hasMultipleBranches ? 8 : 7} className="text-center py-8">
                     Loading...
                   </TableCell>
                 </TableRow>
               ) : classes.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={hasMultipleBranches ? 8 : 7} className="text-center py-8 text-gray-500">
                     No classes found
                   </TableCell>
                 </TableRow>
@@ -367,7 +413,7 @@ export default function ClassesPage() {
                     <TableCell>
                       {classItem.teacherName || <span className="text-gray-500">No teacher</span>}
                     </TableCell>
-                    <TableCell>{classItem.branchName}</TableCell>
+                    {hasMultipleBranches && <TableCell>{classItem.branchName}</TableCell>}
                     <TableCell className="text-center">
                       <Badge variant={classItem.isActive ? 'default' : 'secondary'}>
                         {classItem.isActive ? 'Active' : 'Inactive'}
@@ -491,11 +537,21 @@ export default function ClassesPage() {
             {!editingClass && (
               <div className="grid gap-2">
                 <Label htmlFor="branchId">Branch *</Label>
-                <BranchSelector
-                  value={formData.branchId}
-                  onChange={(value) => setFormData({ ...formData, branchId: value })}
-                  className={formErrors.branchId ? 'border-red-500' : ''}
-                />
+                {!hasMultipleBranches ? (
+                  <Input
+                    id="branchId"
+                    value={branches.find(b => b.id === formData.branchId)?.name || 'Loading...'}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                ) : (
+                  <BranchSelector
+                    value={formData.branchId}
+                    onChange={(value) => setFormData({ ...formData, branchId: value })}
+                    className={formErrors.branchId ? 'border-red-500' : ''}
+                    filterBySelected={true}
+                  />
+                )}
                 {formErrors.branchId && (
                   <p className="text-sm text-red-500">{formErrors.branchId}</p>
                 )}

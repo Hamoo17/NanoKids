@@ -14,8 +14,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useApiClient } from '@/lib/api-client';
+import { useBranchContext } from '@/contexts/BranchContext';
 import { BranchSelector } from '@/components/BranchSelector';
-import type { LevelDto, CreateLevelDto, UpdateLevelDto } from '@nanokids/api-client';
+import { useRouter } from 'next/navigation';
+import type { LevelDto, CreateLevelDto, UpdateLevelDto, BranchDto } from '@nanokids/api-client';
 
 interface LevelFormData {
   name: string;
@@ -26,9 +28,12 @@ export default function LevelsPage() {
   const t = useTranslations('levels');
   const tCommon = useTranslations('common');
   const apiClient = useApiClient();
+  const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
+  const router = useRouter();
   
   // Data state
   const [levels, setLevels] = useState<LevelDto[]>([]);
+  const [branches, setBranches] = useState<BranchDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   
@@ -38,7 +43,7 @@ export default function LevelsPage() {
   
   // Filter state
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -75,9 +80,41 @@ export default function LevelsPage() {
     }
   };
 
+  const loadBranches = async () => {
+    try {
+      const result = await apiClient.branches.getBranches({ pageSize: 100 });
+      if (result.success && result.data) {
+        setBranches(result.data.items);
+      }
+    } catch (error) {
+      console.error('Failed to load branches:', error);
+    }
+  };
+
+  useEffect(() => {
+    loadBranches();
+    // Sync filter with context on mount
+    if (isAllBranchesSelected || selectedBranches.length > 1) {
+      setFilterBranchId('__all__');
+    } else if (selectedBranches.length === 1) {
+      setFilterBranchId(selectedBranches[0]);
+    }
+  }, []);
+
   useEffect(() => {
     loadLevels();
   }, [page, rowsPerPage, searchTerm, filterBranchId]);
+
+  // Refresh data when branch selection changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.refresh();
+      loadBranches();
+      loadLevels();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [selectedBranches]);
 
   const handleOpenDialog = (level?: LevelDto) => {
     if (level) {
@@ -87,10 +124,16 @@ export default function LevelsPage() {
         branchId: level.branchId,
       });
     } else {
+      // Create mode - auto-select single branch if only one selected
+      const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+      const autoSelectedBranch = !isAllBranchesSelected && actualSelectedBranches.length === 1 
+        ? actualSelectedBranches[0] 
+        : '';
+      
       setEditingLevel(null);
       setFormData({
         name: '',
-        branchId: '',
+        branchId: autoSelectedBranch,
       });
     }
     setFormErrors({});
@@ -218,7 +261,7 @@ export default function LevelsPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${hasMultipleBranches ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
             {/* Search */}
             <div className="md:col-span-2">
               <div className="relative">
@@ -233,14 +276,17 @@ export default function LevelsPage() {
             </div>
 
             {/* Branch Filter */}
-            <div>
-              <BranchSelector
-                value={filterBranchId}
-                onChange={setFilterBranchId}
-                placeholder={t('allBranches')}
-                allowAll
-              />
-            </div>
+            {hasMultipleBranches && (
+              <div>
+                <BranchSelector
+                  value={filterBranchId}
+                  onChange={setFilterBranchId}
+                  placeholder={t('allBranches')}
+                  allowAll
+                  filterBySelected={true}
+                />
+              </div>
+            )}
 
             {/* Refresh Button */}
             <div className="flex justify-end">
@@ -265,20 +311,20 @@ export default function LevelsPage() {
                 <TableHead>{t('name')}</TableHead>
                 <TableHead>{t('classes')}</TableHead>
                 <TableHead>{t('students')}</TableHead>
-                <TableHead>{t('branch')}</TableHead>
+                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
                 <TableHead className="text-right">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8">
+                  <TableCell colSpan={hasMultipleBranches ? 5 : 4} className="text-center py-8">
                     {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : levels.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={hasMultipleBranches ? 5 : 4} className="text-center py-8 text-gray-500">
                     {t('noLevels')}
                   </TableCell>
                 </TableRow>
@@ -298,7 +344,7 @@ export default function LevelsPage() {
                         {t('studentCount', { count: level.studentCount })}
                       </Badge>
                     </TableCell>
-                    <TableCell>{level.branchName}</TableCell>
+                    {hasMultipleBranches && <TableCell>{level.branchName}</TableCell>}
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button 
@@ -421,11 +467,21 @@ export default function LevelsPage() {
             {!editingLevel && (
               <div className="grid gap-2">
                 <Label htmlFor="branchId">{t('branch')} *</Label>
-                <BranchSelector
-                  value={formData.branchId}
-                  onChange={(value) => setFormData({ ...formData, branchId: value })}
-                  className={formErrors.branchId ? 'border-red-500' : ''}
-                />
+                {!hasMultipleBranches ? (
+                  <Input
+                    id="branchId"
+                    value={branches.find(b => b.id === formData.branchId)?.name || 'Loading...'}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                ) : (
+                  <BranchSelector
+                    value={formData.branchId}
+                    onChange={(value) => setFormData({ ...formData, branchId: value })}
+                    className={formErrors.branchId ? 'border-red-500' : ''}
+                    filterBySelected={true}
+                  />
+                )}
                 {formErrors.branchId && (
                   <p className="text-sm text-red-500">{formErrors.branchId}</p>
                 )}

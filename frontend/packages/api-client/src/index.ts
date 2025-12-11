@@ -141,6 +141,7 @@ export function createApiClient(
     getRefreshToken: config?.getRefreshToken,
     setTokens: config?.setTokens,
     getTenantId: config?.getTenantId || (config?.tenantId ? () => config.tenantId || null : undefined),
+    getBranchIds: config?.getBranchIds,
     onUnauthorized: config?.onUnauthorized,
     authType: config?.authType,
   };

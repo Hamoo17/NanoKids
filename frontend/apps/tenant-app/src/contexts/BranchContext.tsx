@@ -6,6 +6,7 @@ interface BranchContextType {
   selectedBranches: string[];
   setSelectedBranches: (branches: string[]) => void;
   isAllBranchesSelected: boolean;
+  hasMultipleBranches: boolean; // True when 2+ branches selected
   toggleBranch: (branchId: string) => void;
   selectAllBranches: () => void;
   clearSelection: () => void;
@@ -25,11 +26,11 @@ export function BranchProvider({ children }: { children: ReactNode }) {
         try {
           return JSON.parse(stored);
         } catch {
-          return [];
+          return ['__all__']; // Default to All Branches
         }
       }
     }
-    return [];
+    return ['__all__']; // Default to All Branches
   });
 
   // Persist to localStorage whenever selection changes
@@ -37,7 +38,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     if (selectedBranches.length > 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedBranches));
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      // If empty, set to All Branches by default
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(['__all__']));
     }
   }, [selectedBranches]);
 
@@ -46,6 +48,10 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   };
 
   const isAllBranchesSelected = selectedBranches.length === 0 || selectedBranches.includes('__all__');
+  
+  // Check if multiple branches are selected (All branches OR more than 1 specific branch)
+  const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+  const hasMultipleBranches = isAllBranchesSelected || actualSelectedBranches.length > 1;
 
   const toggleBranch = (branchId: string) => {
     if (branchId === '__all__') {
@@ -89,9 +95,21 @@ export function BranchProvider({ children }: { children: ReactNode }) {
    */
   const getBranchHeader = (): string | undefined => {
     if (isAllBranchesSelected) {
+      console.log('[BranchContext] All branches selected - no X-Branch header');
       return undefined; // No header = all branches
     }
-    return selectedBranches.join(',');
+    
+    // Filter out '__all__' and return only actual branch IDs
+    const actualBranchIds = selectedBranches.filter(id => id !== '__all__');
+    
+    if (actualBranchIds.length === 0) {
+      console.log('[BranchContext] No specific branches selected - no X-Branch header');
+      return undefined;
+    }
+    
+    const headerValue = actualBranchIds.join(',');
+    console.log('[BranchContext] Selected branches for header:', headerValue);
+    return headerValue;
   };
 
   return (
@@ -100,6 +118,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
         selectedBranches,
         setSelectedBranches,
         isAllBranchesSelected,
+        hasMultipleBranches,
         toggleBranch,
         selectAllBranches,
         clearSelection,

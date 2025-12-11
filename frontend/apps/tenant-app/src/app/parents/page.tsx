@@ -14,8 +14,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
+import { useBranchContext } from '@/contexts/BranchContext';
 import { BranchSelector } from '@/components/BranchSelector';
-import type { ParentDto, CreateParentDto, UpdateParentDto, StudentDto, CreateStudentDto } from '@nanokids/api-client';
+import { useRouter } from 'next/navigation';
+import type { ParentDto, CreateParentDto, UpdateParentDto, StudentDto, CreateStudentDto, BranchDto } from '@nanokids/api-client';
 
 // ========================================
 // Type Definitions
@@ -47,6 +49,8 @@ export default function ParentsPage() {
   
   // API Client
   const apiClient = useApiClient();
+  const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
+  const router = useRouter();
   
   // ========================================
   // State Management
@@ -54,6 +58,7 @@ export default function ParentsPage() {
   
   // Data state
   const [parents, setParents] = useState<ParentDto[]>([]);
+  const [branches, setBranches] = useState<BranchDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   
@@ -63,7 +68,7 @@ export default function ParentsPage() {
   
   // Filter state
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   const [filterStatus, setFilterStatus] = useState<string>('');
   
   // Dialog state
@@ -130,9 +135,41 @@ export default function ParentsPage() {
     }
   };
 
+  const loadBranches = async () => {
+    try {
+      const result = await apiClient.branches.getBranches({ pageSize: 100 });
+      if (result.success && result.data) {
+        setBranches(result.data.items);
+      }
+    } catch (error) {
+      console.error('Failed to load branches:', error);
+    }
+  };
+
+  useEffect(() => {
+    loadBranches();
+    // Sync filter with context on mount
+    if (isAllBranchesSelected || selectedBranches.length > 1) {
+      setFilterBranchId('__all__');
+    } else if (selectedBranches.length === 1) {
+      setFilterBranchId(selectedBranches[0]);
+    }
+  }, []);
+
   useEffect(() => {
     loadParents();
   }, [page, rowsPerPage, searchTerm, filterBranchId, filterStatus]);
+
+  // Refresh data when branch selection changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.refresh();
+      loadBranches();
+      loadParents();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [selectedBranches]);
 
   // ========================================
   // Pagination Handlers
@@ -166,7 +203,12 @@ export default function ParentsPage() {
         branchId: parent.branchId,
       });
     } else {
-      // Create mode
+      // Create mode - auto-select single branch if only one selected
+      const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
+      const autoSelectedBranch = !isAllBranchesSelected && actualSelectedBranches.length === 1 
+        ? actualSelectedBranches[0] 
+        : '';
+      
       setEditingParent(null);
       setFormData({
         fatherName: '',
@@ -176,7 +218,7 @@ export default function ParentsPage() {
         motherPhone: '',
         address: '',
         parentStatus: 'Active',
-        branchId: '',
+        branchId: autoSelectedBranch,
       });
     }
     setFormErrors({});
@@ -476,7 +518,7 @@ export default function ParentsPage() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${hasMultipleBranches ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
             {/* Search */}
             <div className="md:col-span-2">
               <div className="relative">
@@ -491,14 +533,17 @@ export default function ParentsPage() {
             </div>
 
             {/* Branch Filter */}
-            <div>
-              <BranchSelector
-                value={filterBranchId}
-                onChange={(value) => setFilterBranchId(value)}
-                allowAll={true}
-                placeholder={t('allBranches')}
-              />
-            </div>
+            {hasMultipleBranches && (
+              <div>
+                <BranchSelector
+                  value={filterBranchId}
+                  onChange={(value) => setFilterBranchId(value)}
+                  allowAll={true}
+                  placeholder={t('allBranches')}
+                  filterBySelected={true}
+                />
+              </div>
+            )}
 
             {/* Status Filter */}
             <div className="flex gap-2">
@@ -536,20 +581,20 @@ export default function ParentsPage() {
                 <TableHead>{t('fatherPhone')}</TableHead>
                 <TableHead>{t('fatherEmail')}</TableHead>
                 <TableHead>{t('parentStatus')}</TableHead>
-                <TableHead>{t('branch')}</TableHead>
+                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
                 <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8">
+                  <TableCell colSpan={hasMultipleBranches ? 6 : 5} className="text-center py-8">
                     {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : parents.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={hasMultipleBranches ? 6 : 5} className="text-center py-8 text-gray-500">
                     {t('noParents')}
                   </TableCell>
                 </TableRow>
@@ -578,7 +623,7 @@ export default function ParentsPage() {
                         {t(`status${parent.parentStatus}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell>{parent.branchName}</TableCell>
+                    {hasMultipleBranches && <TableCell>{parent.branchName}</TableCell>}
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button 
@@ -795,11 +840,21 @@ export default function ParentsPage() {
             {!editingParent && (
               <div className="grid gap-2">
                 <Label htmlFor="branchId">{t('branch')} *</Label>
-                <BranchSelector
-                  value={formData.branchId}
-                  onChange={(value) => setFormData({ ...formData, branchId: value })}
-                  className={formErrors.branchId ? 'border-red-500' : ''}
-                />
+                {!hasMultipleBranches ? (
+                  <Input
+                    id="branchId"
+                    value={branches.find(b => b.id === formData.branchId)?.name || 'Loading...'}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                ) : (
+                  <BranchSelector
+                    value={formData.branchId}
+                    onChange={(value) => setFormData({ ...formData, branchId: value })}
+                    className={formErrors.branchId ? 'border-red-500' : ''}
+                    filterBySelected={true}
+                  />
+                )}
                 {formErrors.branchId && (
                   <p className="text-sm text-red-500">{formErrors.branchId}</p>
                 )}
