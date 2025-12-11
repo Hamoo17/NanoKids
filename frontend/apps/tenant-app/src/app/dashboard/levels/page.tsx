@@ -17,7 +17,6 @@ import { Badge } from '@/components/ui/badge';
 import { useApiClient } from '@/lib/api-client';
 import { useBranchContext } from '@/contexts/BranchContext';
 import { BranchSelector } from '@/components/BranchSelector';
-import { useRouter } from 'next/navigation';
 import type { LevelDto, CreateLevelDto, UpdateLevelDto, BranchDto } from '@nanokids/api-client';
 
 interface LevelFormData {

@@ -35,6 +35,7 @@ interface ClassFormData {
 }
 
 export default function ClassesPage() {
+  const router = useRouter();
   const apiClient = useApiClient();
   const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
   const [classes, setClasses] = useState<ClassDto[]>([]);

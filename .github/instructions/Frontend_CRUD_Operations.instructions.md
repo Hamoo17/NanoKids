@@ -70,6 +70,81 @@ frontend/
 - **Responsive**: Mobile-first design with Tailwind breakpoints
 - **Component Reuse**: Use shadcn/ui components for consistency
 
+### Branch Filtering System
+
+NanoKids implements an intelligent branch filtering system across all CRUD pages (Classes, Students, Parents, Levels, Buses, Drivers):
+
+#### **Default Behavior**
+- **Default Selection**: "All Branches" is selected by default for all users
+- **Auto-Sync**: Page filters automatically sync with the navbar branch selector
+- **Smart Visibility**: Branch column and filter dropdown only appear when:
+  - "All Branches" is selected, OR
+  - 2 or more specific branches are selected
+- **Single Branch**: When exactly 1 branch is selected, the branch UI is hidden for cleaner display
+
+#### **How It Works**
+1. **BranchContext** manages global branch selection state from navbar:
+   - `selectedBranches`: Array of selected branch IDs
+   - `isAllBranchesSelected`: Boolean flag for "All Branches"
+   - `hasMultipleBranches`: Computed as `isAllBranchesSelected || selectedBranches.length > 1`
+
+2. **BranchSelector Filter Component** with `filterBySelected={true}`:
+   - Shows only currently selected branches in the dropdown
+   - Reactively updates when navbar selection changes
+   - Automatically syncs with BranchContext on component mount
+
+3. **Auto-Refresh Pattern**:
+   - When branch selection changes, data refreshes after 2 seconds
+   - Calls `router.refresh()` and `loadBranches()` + `loadEntity()`
+   - Allows UI to settle before fetching fresh data
+
+#### **For Page Developers**
+When creating new CRUD pages, implement this pattern:
+
+```typescript
+// 1. Import BranchContext and useRouter
+import { useBranchContext } from '@/contexts/BranchContext';
+import { useRouter } from 'next/navigation';
+
+// 2. Initialize filter state with "All Branches" default
+const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
+
+// 3. Sync filter with context on mount
+useEffect(() => {
+  if (isAllBranchesSelected || selectedBranches.length > 1) {
+    setFilterBranchId('__all__');
+  } else if (selectedBranches.length === 1) {
+    setFilterBranchId(selectedBranches[0]);
+  }
+}, [isAllBranchesSelected, selectedBranches]);
+
+// 4. Add auto-refresh on branch selection change
+useEffect(() => {
+  const timer = setTimeout(() => {
+    router.refresh();
+    loadBranches();
+    loadEntities();
+  }, 2000);
+  return () => clearTimeout(timer);
+}, [selectedBranches]);
+
+// 5. Use filterBySelected={true} in filter dropdowns
+<BranchSelector
+  value={filterBranchId}
+  onChange={(value) => setFilterBranchId(value)}
+  filterBySelected={true}
+  placeholder="Filter branches..."
+/>
+
+// 6. Conditionally show branch column/filter based on hasMultipleBranches
+{hasMultipleBranches && (
+  <div>
+    {/* Branch filter dropdown */}
+    {/* Branch table column */}
+  </div>
+)}
+```
+
 ---
 
 ## Step 1: Define TypeScript Types in API Client
@@ -493,6 +568,7 @@ Add matching Arabic translations:
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Package } from 'lucide-react';
 import { toast } from 'sonner';
@@ -506,7 +582,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
 import { BranchSelector } from '@/components/BranchSelector';
-import { BranchFilterIndicator } from '@/components/BranchFilterIndicator';
+import { useBranchContext } from '@/contexts/BranchContext';
 import type { YourEntityDto, CreateYourEntityDto, UpdateYourEntityDto } from '@nanokids/api-client';
 
 // ========================================
@@ -546,6 +622,12 @@ export default function YourEntitiesPage() {
   const t = useTranslations('yourentities');
   const tCommon = useTranslations('common');
   
+  // Routing
+  const router = useRouter();
+  
+  // Branch Context
+  const { isAllBranchesSelected, selectedBranches, hasMultipleBranches } = useBranchContext();
+  
   // API Client
   const apiClient = useApiClient();
   
@@ -564,7 +646,7 @@ export default function YourEntitiesPage() {
   
   // Filter state
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [filterActive, setFilterActive] = useState<boolean | ''>('');
   
@@ -582,6 +664,29 @@ export default function YourEntitiesPage() {
   });
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // ========================================
+  // Branch Context Synchronization
+  // ========================================
+
+  // Sync filter with branch context on mount
+  useEffect(() => {
+    if (isAllBranchesSelected || selectedBranches.length > 1) {
+      setFilterBranchId('__all__');
+    } else if (selectedBranches.length === 1) {
+      setFilterBranchId(selectedBranches[0]);
+    }
+  }, [isAllBranchesSelected, selectedBranches]);
+
+  // Auto-refresh on branch selection change
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.refresh();
+      loadBranches();
+      loadEntities();
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [selectedBranches]);
 
   // ========================================
   // Data Loading
@@ -806,9 +911,6 @@ export default function YourEntitiesPage() {
         </Button>
       </div>
 
-      {/* Branch Filter Indicator - Shows when specific branches are selected */}
-      <BranchFilterIndicator />
-
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
@@ -826,15 +928,17 @@ export default function YourEntitiesPage() {
               </div>
             </div>
 
-            {/* Branch Filter */}
-            <div>
-              <BranchSelector
-                value={filterBranchId}
-                onChange={(value) => setFilterBranchId(value)}
-                allowAll={true}
-                placeholder={t('allBranches')}
-              />
-            </div>
+            {/* Branch Filter - Only visible when multiple branches or all branches selected */}
+            {hasMultipleBranches && (
+              <div>
+                <BranchSelector
+                  value={filterBranchId}
+                  onChange={(value) => setFilterBranchId(value)}
+                  filterBySelected={true}
+                  placeholder={t('allBranches')}
+                />
+              </div>
+            )}
 
             {/* Status Filter */}
             <div>
@@ -873,20 +977,20 @@ export default function YourEntitiesPage() {
                 <TableHead>{t('entityName')}</TableHead>
                 <TableHead>{t('capacity')}</TableHead>
                 <TableHead>{t('status')}</TableHead>
-                <TableHead>{t('branch')}</TableHead>
+                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
                 <TableHead className="text-right">{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8">
+                  <TableCell colSpan={hasMultipleBranches ? 5 : 4} className="text-center py-8">
                     {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : entities.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  <TableCell colSpan={hasMultipleBranches ? 5 : 4} className="text-center py-8 text-gray-500">
                     {t('noYourEntities')}
                   </TableCell>
                 </TableRow>
@@ -907,7 +1011,7 @@ export default function YourEntitiesPage() {
                         {t(`status${entity.status}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell>{entity.branchName}</TableCell>
+                    {hasMultipleBranches && <TableCell>{entity.branchName}</TableCell>}
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button 
@@ -1334,6 +1438,62 @@ frontend/
 - Don't use directional CSS (left/right)
 - Don't assume text length (Arabic is longer)
 
+### Branch Filtering Best Practices
+
+Branch filtering is a core pattern across all CRUD pages. Implement these practices for consistency:
+
+#### **Default Behavior**
+
+✅ **DO:**
+- Initialize `filterBranchId` state with `'__all__'` (All Branches default)
+- Always include `useBranchContext()` to get `isAllBranchesSelected`, `selectedBranches`, `hasMultipleBranches`
+- Sync filter on mount: if `isAllBranchesSelected || selectedBranches.length > 1` then set to `'__all__'`, else single branch
+- Conditionally render branch column/filter based on `hasMultipleBranches`
+
+❌ **DON'T:**
+- Don't initialize filter to empty string `''`
+- Don't show branch column when single branch is selected
+- Don't forget the context sync effect on mount
+
+#### **Dynamic Filter Dropdown**
+
+✅ **DO:**
+- Always use `filterBySelected={true}` on filter BranchSelector components
+- Only use `filterBySelected={true}` on filter dropdowns (not form selectors)
+- Form branch selectors should NOT have `filterBySelected` (show all available branches)
+- BranchSelector reactively updates when context changes
+
+❌ **DON'T:**
+- Don't use `filterBySelected={true}` in create/edit forms
+- Don't hardcode branch list - let BranchSelector manage it
+- Don't forget to pass the value and onChange props
+
+#### **Auto-Refresh Pattern**
+
+✅ **DO:**
+- Add 2-second debounce effect when `selectedBranches` changes
+- Call `router.refresh()` to refresh Next.js data
+- Call `loadBranches()` to update the branch list
+- Call `loadEntity()` to refresh the data table
+- Use `setTimeout` with cleanup to avoid multiple refreshes
+
+❌ **DON'T:**
+- Don't refresh immediately - use 2-second delay for UI to settle
+- Don't forget `loadBranches()` - filter dropdown won't update without it
+- Don't forget cleanup function to clear timeout on unmount
+
+#### **TypeScript Typing**
+
+✅ **DO:**
+- Import `useBranchContext` from `@/contexts/BranchContext`
+- Use destructuring: `const { isAllBranchesSelected, selectedBranches, hasMultipleBranches } = useBranchContext();`
+- Type filter state as `string`: `const [filterBranchId, setFilterBranchId] = useState<string>('__all__');`
+
+❌ **DON'T:**
+- Don't assume context values without null checking
+- Don't import BranchContext directly - use the hook
+- Don't use other type for filterBranchId (always string)
+
 ---
 
 ## Summary Checklist
@@ -1348,17 +1508,26 @@ When implementing CRUD for a new entity, complete these steps:
 - [ ] **Step 6**: Add Arabic translations to `messages/ar.json`
 - [ ] **Step 7**: Create page at `src/app/yourentities/page.tsx`
 - [ ] **Step 8**: Import `useTranslations` and use `t()` for ALL text
-- [ ] **Step 9**: Implement data loading with pagination
-- [ ] **Step 10**: Implement filters (search, branch, status)
-- [ ] **Step 11**: Create form dialog for create/update
-- [ ] **Step 12**: Add form validation with translated errors
-- [ ] **Step 13**: Implement delete with confirmation
-- [ ] **Step 14**: Add to navigation in `AppLayout.tsx`
-- [ ] **Step 15**: Test with English and Arabic
-- [ ] **Step 16**: Test CRUD operations (create, read, update, delete)
-- [ ] **Step 17**: Test pagination and filtering
-- [ ] **Step 18**: Test RTL layout in Arabic mode
-- [ ] **Step 19**: Build and verify no TypeScript errors
+- [ ] **Step 9**: Import `useBranchContext` from `@/contexts/BranchContext`
+- [ ] **Step 10**: Import `useRouter` from `next/navigation`
+- [ ] **Step 11**: Initialize `filterBranchId` state with `'__all__'` (All Branches default)
+- [ ] **Step 12**: Add sync effect on mount to match filter with context selection
+- [ ] **Step 13**: Add 2-second refresh effect on branch selection change
+- [ ] **Step 14**: Use `filterBySelected={true}` on filter BranchSelector components
+- [ ] **Step 15**: Conditionally show branch column/filter based on `hasMultipleBranches`
+- [ ] **Step 16**: Implement data loading with pagination
+- [ ] **Step 17**: Implement filters (search, branch, status)
+- [ ] **Step 18**: Create form dialog for create/update
+- [ ] **Step 19**: Add form validation with translated errors
+- [ ] **Step 20**: Implement delete with confirmation
+- [ ] **Step 21**: Add to navigation in `AppLayout.tsx`
+- [ ] **Step 22**: Test with English and Arabic
+- [ ] **Step 23**: Test CRUD operations (create, read, update, delete)
+- [ ] **Step 24**: Test pagination and filtering
+- [ ] **Step 25**: Test branch filtering with single/multiple/all branches
+- [ ] **Step 26**: Test auto-refresh after branch selection change
+- [ ] **Step 27**: Test RTL layout in Arabic mode
+- [ ] **Step 28**: Build project and verify no TypeScript errors
 
 ---
 
