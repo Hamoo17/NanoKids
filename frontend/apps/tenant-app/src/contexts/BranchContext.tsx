@@ -6,7 +6,9 @@ interface BranchContextType {
   selectedBranches: string[];
   setSelectedBranches: (branches: string[]) => void;
   isAllBranchesSelected: boolean;
-  hasMultipleBranches: boolean; // True when 2+ branches selected
+  hasMultipleBranches: boolean; // True when 2+ branches available OR 2+ branches selected
+  totalBranchesAvailable: number; // Total branches user has access to
+  setTotalBranchesAvailable: (count: number) => void;
   toggleBranch: (branchId: string) => void;
   selectAllBranches: () => void;
   clearSelection: () => void;
@@ -33,6 +35,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     return ['__all__']; // Default to All Branches
   });
 
+  const [totalBranchesAvailable, setTotalBranchesAvailable] = useState(0);
+
   // Persist to localStorage whenever selection changes
   useEffect(() => {
     if (selectedBranches.length > 0) {
@@ -50,8 +54,9 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   const isAllBranchesSelected = selectedBranches.length === 0 || selectedBranches.includes('__all__');
   
   // Check if multiple branches are selected (All branches OR more than 1 specific branch)
+  // OR if user has 2+ branches available (even if only 1 is selected)
   const actualSelectedBranches = selectedBranches.filter(id => id !== '__all__');
-  const hasMultipleBranches = isAllBranchesSelected || actualSelectedBranches.length > 1;
+  const hasMultipleBranches = isAllBranchesSelected || actualSelectedBranches.length > 1 || totalBranchesAvailable > 1;
 
   const toggleBranch = (branchId: string) => {
     if (branchId === '__all__') {
@@ -119,6 +124,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
         setSelectedBranches,
         isAllBranchesSelected,
         hasMultipleBranches,
+        totalBranchesAvailable,
+        setTotalBranchesAvailable,
         toggleBranch,
         selectAllBranches,
         clearSelection,

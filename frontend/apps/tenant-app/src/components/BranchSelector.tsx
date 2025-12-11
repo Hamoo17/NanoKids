@@ -33,7 +33,7 @@ export function BranchSelector({
   filterBySelected = false
 }: BranchSelectorProps) {
   const apiClient = useApiClient();
-  const { selectedBranches, isAllBranchesSelected } = useBranchContext();
+  const { selectedBranches, isAllBranchesSelected, setTotalBranchesAvailable } = useBranchContext();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [selectedBranch, setSelectedBranch] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -86,6 +86,9 @@ export function BranchSelector({
       const result = await apiClient.branches.getMyBranches();
 
       if (result.success && result.data) {
+        // Set total branches available in context
+        setTotalBranchesAvailable(result.data.length);
+        
         let filteredBranches = result.data;
         
         // Filter branches if filterBySelected is true and specific branches are selected
