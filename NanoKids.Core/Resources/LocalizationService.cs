@@ -80,12 +80,34 @@ public static class MessageKeys
     public const string ClassUpdateSuccess = "Class_UpdateSuccess";
     public const string ClassDeleteSuccess = "Class_DeleteSuccess";
 
+    // Level
+    public const string LevelNotFound = "Level_NotFound";
+    public const string LevelCreateSuccess = "Level_CreateSuccess";
+    public const string LevelUpdateSuccess = "Level_UpdateSuccess";
+    public const string LevelDeleteSuccess = "Level_DeleteSuccess";
+    public const string LevelNameExists = "Level_NameExists";
+    public const string LevelCannotDeleteClasses = "Level_CannotDeleteClasses";
+    public const string LevelCannotDeleteStudents = "Level_CannotDeleteStudents";
+    public const string Level_NameExists = "Level_NameExists";
+
     // Student
     public const string StudentNotFound = "Student_NotFound";
     public const string StudentLimitReached = "Student_LimitReached";
     public const string StudentCreateSuccess = "Student_CreateSuccess";
     public const string StudentUpdateSuccess = "Student_UpdateSuccess";
     public const string StudentDeleteSuccess = "Student_DeleteSuccess";
+
+    // Parent
+    public const string ParentNotFound = "Parent_NotFound";
+    public const string ParentCreateSuccess = "Parent_CreateSuccess";
+    public const string ParentUpdateSuccess = "Parent_UpdateSuccess";
+    public const string ParentDeleteSuccess = "Parent_DeleteSuccess";
+    public const string ParentEmailExists = "Parent_EmailExists";
+    public const string ParentCannotDeleteActiveStudents = "Parent_CannotDeleteActiveStudents";
+    public const string Parent_NotFound = "Parent_NotFound";
+
+    // Bus
+    public const string BusNotFound = "Bus_NotFound";
 
     // Staff
     public const string StaffNotFound = "Staff_NotFound";

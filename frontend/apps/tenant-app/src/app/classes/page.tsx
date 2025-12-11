@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useApiClient } from '@/lib/api-client';
 import { BranchSelector } from '@/components/BranchSelector';
-import type { ClassDto, CreateClassDto, UpdateClassDto } from '@nanokids/api-client';
+import type { ClassDto, CreateClassDto, UpdateClassDto, LevelDto } from '@nanokids/api-client';
 
 const AGE_GROUPS = [
   { value: 'Infant', label: 'Infant (0-1 years)' },
@@ -27,6 +27,7 @@ interface ClassFormData {
   capacity: number;
   ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
   branchId: string;
+  levelId: string;
   teacherId: string;
   isActive: boolean;
 }
@@ -41,6 +42,7 @@ export default function ClassesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterActive, setFilterActive] = useState<boolean | ''>('');
   const [filterBranchId, setFilterBranchId] = useState<string>('');
+  const [levels, setLevels] = useState<LevelDto[]>([]);
   
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -51,6 +53,7 @@ export default function ClassesPage() {
     capacity: 20,
     ageGroup: 'PreSchool',
     branchId: '',
+    levelId: '',
     teacherId: '',
     isActive: true,
   });
@@ -79,9 +82,33 @@ export default function ClassesPage() {
     }
   };
 
+  const loadLevels = async (branchId?: string) => {
+    if (!branchId) {
+      setLevels([]);
+      return;
+    }
+    try {
+      const result = await apiClient.levels.getLevels({
+        branchId,
+        pageSize: 100,
+      });
+      if (result.success && result.data) {
+        setLevels(result.data.items);
+      }
+    } catch (error) {
+      console.error('Failed to load levels:', error);
+    }
+  };
+
   useEffect(() => {
     loadClasses();
   }, [page, rowsPerPage, searchTerm, filterActive, filterBranchId]);
+
+  useEffect(() => {
+    if (formData.branchId) {
+      loadLevels(formData.branchId);
+    }
+  }, [formData.branchId]);
 
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -101,6 +128,7 @@ export default function ClassesPage() {
         capacity: classItem.capacity,
         ageGroup: classItem.ageGroup as any,
         branchId: classItem.branchId,
+        levelId: classItem.levelId || '',
         teacherId: classItem.teacherId || '',
         isActive: classItem.isActive,
       });
@@ -112,6 +140,7 @@ export default function ClassesPage() {
         capacity: 20,
         ageGroup: 'PreSchool',
         branchId: '',
+        levelId: '',
         teacherId: '',
         isActive: true,
       });
@@ -165,6 +194,7 @@ export default function ClassesPage() {
           description: formData.description || undefined,
           capacity: formData.capacity,
           ageGroup: formData.ageGroup,
+          levelId: formData.levelId || undefined,
           teacherId: formData.teacherId || undefined,
           isActive: formData.isActive,
         };
@@ -184,6 +214,7 @@ export default function ClassesPage() {
           capacity: formData.capacity,
           ageGroup: formData.ageGroup,
           branchId: formData.branchId,
+          levelId: formData.levelId || undefined,
           teacherId: formData.teacherId || undefined,
           isActive: formData.isActive,
         };
@@ -470,6 +501,28 @@ export default function ClassesPage() {
                 )}
               </div>
             )}
+
+            <div className="grid gap-2">
+              <Label htmlFor="levelId">Level</Label>
+              <Select 
+                value={formData.levelId || 'none'} 
+                onValueChange={(value) => setFormData({ ...formData, levelId: value === 'none' ? '' : value })}
+                disabled={!formData.branchId || levels.length === 0}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a level (optional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No Level</SelectItem>
+                  {levels.map((level) => (
+                    <SelectItem key={level.id} value={level.id}>
+                      {level.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-gray-500">Optional - Assign a level to this class</p>
+            </div>
 
             <div className="grid gap-2">
               <Label htmlFor="teacherId">Teacher ID</Label>

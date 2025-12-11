@@ -26,6 +26,14 @@ public class UpdateClassCommandHandler
 
         var dto = command.Dto;
 
+        // Validate level exists if provided
+        if (dto.LevelId.HasValue)
+        {
+            var levelExists = await _repository.LevelExistsAsync(dto.LevelId.Value, classEntity.BranchId, cancellationToken);
+            if (!levelExists)
+                throw new InvalidOperationException("Level not found in the class's branch");
+        }
+
         // Validate teacher exists if provided
         if (dto.TeacherId.HasValue)
         {
@@ -38,6 +46,7 @@ public class UpdateClassCommandHandler
         classEntity.Description = dto.Description;
         classEntity.Capacity = dto.Capacity;
         classEntity.AgeGroup = dto.AgeGroup;
+        classEntity.LevelId = dto.LevelId;
         classEntity.TeacherId = dto.TeacherId;
         classEntity.IsActive = dto.IsActive;
         classEntity.UpdatedAt = DateTime.UtcNow;
@@ -54,6 +63,8 @@ public class UpdateClassCommandHandler
             IsActive = updated.IsActive,
             BranchId = updated.BranchId,
             BranchName = updated.Branch.Name,
+            LevelId = updated.LevelId,
+            LevelName = updated.Level?.Name,
             TeacherId = updated.TeacherId,
             TeacherName = updated.Teacher != null ? $"{updated.Teacher.FirstName} {updated.Teacher.LastName}" : null,
             StudentCount = updated.Students.Count,

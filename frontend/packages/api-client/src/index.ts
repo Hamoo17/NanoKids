@@ -22,10 +22,16 @@ export { ClassService } from './classes';
 export { BranchService } from './branches';
 export { BusService } from './buses';
 export { DriverService } from './drivers';
+export { LevelService } from './levels';
+export { ParentService } from './parents';
+export { StudentService } from './students';
 export type { ClassDto, CreateClassDto, UpdateClassDto, GetClassesParams } from './classes';
 export type { BranchDto, GetBranchesParams, CreateBranchDto, UpdateBranchDto } from './branches';
 export type { BusDto, CreateBusDto, UpdateBusDto, GetBusesParams } from './buses';
 export type { DriverDto, CreateDriverDto, UpdateDriverDto, GetDriversParams } from './drivers';
+export type { LevelDto, CreateLevelDto, UpdateLevelDto, GetLevelsParams } from './levels';
+export type { ParentDto, CreateParentDto, UpdateParentDto, GetParentsParams } from './parents';
+export type { StudentDto, CreateStudentDto, UpdateStudentDto, GetStudentsParams } from './students';
 
 // Export convenience factory
 import { ApiClientConfig } from './client';
@@ -36,6 +42,9 @@ import { ClassService } from './classes';
 import { BranchService } from './branches';
 import { BusService } from './buses';
 import { DriverService } from './drivers';
+import { LevelService } from './levels';
+import { ParentService } from './parents';
+import { StudentService } from './students';
 
 /**
  * Main API client factory combining all services.
@@ -48,6 +57,9 @@ export class NanoKidsApiClient {
   public branches: BranchService;
   public buses: BusService;
   public drivers: DriverService;
+  public levels: LevelService;
+  public parents: ParentService;
+  public students: StudentService;
 
   constructor(config: ApiClientConfig) {
     this.masterAuth = new MasterAuthService(config);
@@ -57,6 +69,9 @@ export class NanoKidsApiClient {
     this.branches = new BranchService(config);
     this.buses = new BusService(config);
     this.drivers = new DriverService(config);
+    this.levels = new LevelService(config);
+    this.parents = new ParentService(config);
+    this.students = new StudentService(config);
   }
 
   /**
@@ -70,6 +85,9 @@ export class NanoKidsApiClient {
     this.branches.setBaseURL(baseURL);
     this.buses.setBaseURL(baseURL);
     this.drivers.setBaseURL(baseURL);
+    this.levels.setBaseURL(baseURL);
+    this.parents.setBaseURL(baseURL);
+    this.students.setBaseURL(baseURL);
   }
 
   /**
@@ -83,6 +101,9 @@ export class NanoKidsApiClient {
     this.branches.setTokenGetter(getToken);
     this.buses.setTokenGetter(getToken);
     this.drivers.setTokenGetter(getToken);
+    this.levels.setTokenGetter(getToken);
+    this.parents.setTokenGetter(getToken);
+    this.students.setTokenGetter(getToken);
   }
 
   /**
@@ -96,6 +117,9 @@ export class NanoKidsApiClient {
     this.branches.setTenantIdGetter(getTenantId);
     this.buses.setTenantIdGetter(getTenantId);
     this.drivers.setTenantIdGetter(getTenantId);
+    this.levels.setTenantIdGetter(getTenantId);
+    this.parents.setTenantIdGetter(getTenantId);
+    this.students.setTenantIdGetter(getTenantId);
   }
 }
 

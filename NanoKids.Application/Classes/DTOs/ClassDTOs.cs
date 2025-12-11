@@ -12,6 +12,8 @@ public record ClassDto
     public bool IsActive { get; init; }
     public Guid BranchId { get; init; }
     public string BranchName { get; init; } = null!;
+    public Guid? LevelId { get; init; }
+    public string? LevelName { get; init; }
     public Guid? TeacherId { get; init; }
     public string? TeacherName { get; init; }
     public int StudentCount { get; init; }
@@ -26,6 +28,7 @@ public record CreateClassDto
     public int Capacity { get; init; }
     public AgeGroup AgeGroup { get; init; }
     public Guid BranchId { get; init; }
+    public Guid? LevelId { get; init; }
     public Guid? TeacherId { get; init; }
     public bool IsActive { get; init; } = true;
 }
@@ -36,6 +39,7 @@ public record UpdateClassDto
     public string? Description { get; init; }
     public int Capacity { get; init; }
     public AgeGroup AgeGroup { get; init; }
+    public Guid? LevelId { get; init; }
     public Guid? TeacherId { get; init; }
     public bool IsActive { get; init; }
 }

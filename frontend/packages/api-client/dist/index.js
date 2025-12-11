@@ -613,6 +613,87 @@ var DriverService = class extends ApiClient {
   }
 };
 
+// src/levels.ts
+var LevelService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  async getLevels(params = {}) {
+    const { data } = await this.client.get("/api/levels", { params });
+    return data;
+  }
+  async getLevelById(id) {
+    const { data } = await this.client.get(`/api/levels/${id}`);
+    return data;
+  }
+  async createLevel(dto) {
+    const { data } = await this.client.post("/api/levels", dto);
+    return data;
+  }
+  async updateLevel(id, dto) {
+    const { data } = await this.client.put(`/api/levels/${id}`, dto);
+    return data;
+  }
+  async deleteLevel(id) {
+    const { data } = await this.client.delete(`/api/levels/${id}`);
+    return data;
+  }
+};
+
+// src/parents.ts
+var ParentService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  async getParents(params) {
+    const { data } = await this.client.get("/api/parents", { params });
+    return data;
+  }
+  async getParentById(id) {
+    const { data } = await this.client.get(`/api/parents/${id}`);
+    return data;
+  }
+  async createParent(dto) {
+    const { data } = await this.client.post("/api/parents", dto);
+    return data;
+  }
+  async updateParent(id, dto) {
+    const { data } = await this.client.put(`/api/parents/${id}`, dto);
+    return data;
+  }
+  async deleteParent(id) {
+    const { data } = await this.client.delete(`/api/parents/${id}`);
+    return data;
+  }
+};
+
+// src/students.ts
+var StudentService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  async getStudents(params) {
+    const { data } = await this.client.get("/api/students", { params });
+    return data;
+  }
+  async getStudentById(id) {
+    const { data } = await this.client.get(`/api/students/${id}`);
+    return data;
+  }
+  async createStudent(dto) {
+    const { data } = await this.client.post("/api/students", dto);
+    return data;
+  }
+  async updateStudent(id, dto) {
+    const { data } = await this.client.put(`/api/students/${id}`, dto);
+    return data;
+  }
+  async deleteStudent(id) {
+    const { data } = await this.client.delete(`/api/students/${id}`);
+    return data;
+  }
+};
+
 // src/index.ts
 var isBrowser = (() => {
   try {
@@ -630,6 +711,9 @@ var NanoKidsApiClient = class {
     this.branches = new BranchService(config);
     this.buses = new BusService(config);
     this.drivers = new DriverService(config);
+    this.levels = new LevelService(config);
+    this.parents = new ParentService(config);
+    this.students = new StudentService(config);
   }
   /**
    * Update base URL for all services.
@@ -642,6 +726,9 @@ var NanoKidsApiClient = class {
     this.branches.setBaseURL(baseURL);
     this.buses.setBaseURL(baseURL);
     this.drivers.setBaseURL(baseURL);
+    this.levels.setBaseURL(baseURL);
+    this.parents.setBaseURL(baseURL);
+    this.students.setBaseURL(baseURL);
   }
   /**
    * Update token getter for all services.
@@ -654,6 +741,9 @@ var NanoKidsApiClient = class {
     this.branches.setTokenGetter(getToken);
     this.buses.setTokenGetter(getToken);
     this.drivers.setTokenGetter(getToken);
+    this.levels.setTokenGetter(getToken);
+    this.parents.setTokenGetter(getToken);
+    this.students.setTokenGetter(getToken);
   }
   /**
    * Update tenant ID getter for all services.
@@ -666,6 +756,9 @@ var NanoKidsApiClient = class {
     this.branches.setTenantIdGetter(getTenantId);
     this.buses.setTenantIdGetter(getTenantId);
     this.drivers.setTenantIdGetter(getTenantId);
+    this.levels.setTenantIdGetter(getTenantId);
+    this.parents.setTenantIdGetter(getTenantId);
+    this.students.setTenantIdGetter(getTenantId);
   }
 };
 function createApiClient(config) {
@@ -752,8 +845,11 @@ exports.BranchService = BranchService;
 exports.BusService = BusService;
 exports.ClassService = ClassService;
 exports.DriverService = DriverService;
+exports.LevelService = LevelService;
 exports.MasterAuthService = MasterAuthService;
 exports.NanoKidsApiClient = NanoKidsApiClient;
+exports.ParentService = ParentService;
+exports.StudentService = StudentService;
 exports.TenantAuthService = TenantAuthService;
 exports.TenantService = TenantService;
 exports.TenantStatus = TenantStatus;

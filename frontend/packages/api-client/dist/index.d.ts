@@ -328,6 +328,8 @@ interface ClassDto {
     isActive: boolean;
     branchId: string;
     branchName: string;
+    levelId?: string;
+    levelName?: string;
     teacherId?: string;
     teacherName?: string;
     studentCount: number;
@@ -340,6 +342,7 @@ interface CreateClassDto {
     capacity: number;
     ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
     branchId: string;
+    levelId?: string;
     teacherId?: string;
     isActive?: boolean;
 }
@@ -348,6 +351,7 @@ interface UpdateClassDto {
     description?: string;
     capacity: number;
     ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+    levelId?: string;
     teacherId?: string;
     isActive: boolean;
 }
@@ -599,6 +603,161 @@ declare class DriverService extends ApiClient {
     deleteDriver(id: string): Promise<Result<void>>;
 }
 
+interface LevelDto {
+    id: string;
+    name: string;
+    branchId: string;
+    branchName: string;
+    classCount: number;
+    studentCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateLevelDto {
+    name: string;
+    branchId: string;
+}
+interface UpdateLevelDto {
+    name: string;
+}
+interface GetLevelsParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    searchTerm?: string;
+}
+declare class LevelService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    getLevels(params?: GetLevelsParams): Promise<Result<PagedResult<LevelDto>>>;
+    getLevelById(id: string): Promise<Result<LevelDto>>;
+    createLevel(dto: CreateLevelDto): Promise<Result<LevelDto>>;
+    updateLevel(id: string, dto: UpdateLevelDto): Promise<Result<LevelDto>>;
+    deleteLevel(id: string): Promise<Result<void>>;
+}
+
+interface ParentDto {
+    id: string;
+    fatherName: string;
+    fatherPhone?: string;
+    fatherEmail?: string;
+    motherName?: string;
+    motherPhone?: string;
+    address?: string;
+    parentStatus: string;
+    branchId: string;
+    branchName: string;
+    studentCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateParentDto {
+    fatherName: string;
+    fatherPhone?: string;
+    fatherEmail?: string;
+    motherName?: string;
+    motherPhone?: string;
+    address?: string;
+    branchId: string;
+}
+interface UpdateParentDto {
+    fatherName: string;
+    fatherPhone?: string;
+    fatherEmail?: string;
+    motherName?: string;
+    motherPhone?: string;
+    address?: string;
+    parentStatus: string;
+}
+interface GetParentsParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    parentStatus?: string;
+    searchTerm?: string;
+}
+declare class ParentService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    getParents(params?: GetParentsParams): Promise<Result<PagedResult<ParentDto>>>;
+    getParentById(id: string): Promise<Result<ParentDto>>;
+    createParent(dto: CreateParentDto): Promise<Result<ParentDto>>;
+    updateParent(id: string, dto: UpdateParentDto): Promise<Result<ParentDto>>;
+    deleteParent(id: string): Promise<Result<void>>;
+}
+
+interface StudentDto {
+    id: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    dateOfBirth: string;
+    gender: string;
+    isActive: boolean;
+    enrollmentDate?: string;
+    withdrawalDate?: string;
+    period?: string;
+    address?: string;
+    branchId: string;
+    branchName: string;
+    parentId?: string;
+    parentName?: string;
+    levelId?: string;
+    levelName?: string;
+    classId?: string;
+    className?: string;
+    busId?: string;
+    busNumber?: string;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateStudentDto {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: string;
+    isActive?: boolean;
+    enrollmentDate?: string;
+    period?: string;
+    address?: string;
+    branchId: string;
+    parentId?: string;
+    levelId?: string;
+    classId?: string;
+    busId?: string;
+}
+interface UpdateStudentDto {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: string;
+    isActive: boolean;
+    enrollmentDate?: string;
+    withdrawalDate?: string;
+    period?: string;
+    address?: string;
+    parentId?: string;
+    levelId?: string;
+    classId?: string;
+    busId?: string;
+}
+interface GetStudentsParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    classId?: string;
+    levelId?: string;
+    parentId?: string;
+    isActive?: boolean;
+    searchTerm?: string;
+}
+declare class StudentService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    getStudents(params?: GetStudentsParams): Promise<Result<PagedResult<StudentDto>>>;
+    getStudentById(id: string): Promise<Result<StudentDto>>;
+    createStudent(dto: CreateStudentDto): Promise<Result<StudentDto>>;
+    updateStudent(id: string, dto: UpdateStudentDto): Promise<Result<StudentDto>>;
+    deleteStudent(id: string): Promise<Result<void>>;
+}
+
 /**
  * Main API client factory combining all services.
  */
@@ -610,6 +769,9 @@ declare class NanoKidsApiClient {
     branches: BranchService;
     buses: BusService;
     drivers: DriverService;
+    levels: LevelService;
+    parents: ParentService;
+    students: StudentService;
     constructor(config: ApiClientConfig);
     /**
      * Update base URL for all services.
@@ -654,4 +816,4 @@ declare function createMasterApiClient(baseURL?: string, onLogout?: () => void):
  */
 declare function createTenantApiClient(baseURL?: string, tenantId?: string, onLogout?: () => void): NanoKidsApiClient;
 
-export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type BusDto, BusService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateBusDto, type CreateClassDto, type CreateDriverDto, type CreateMasterUserRequest, type CreateTenantRequest, type DriverDto, DriverService, type GetBranchesParams, type GetBusesParams, type GetClassesParams, type GetDriversParams, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type RegisterTenantUserRequest, type Result, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateBusDto, type UpdateClassDto, type UpdateDriverDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };
+export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type BusDto, BusService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateBusDto, type CreateClassDto, type CreateDriverDto, type CreateLevelDto, type CreateMasterUserRequest, type CreateParentDto, type CreateStudentDto, type CreateTenantRequest, type DriverDto, DriverService, type GetBranchesParams, type GetBusesParams, type GetClassesParams, type GetDriversParams, type GetLevelsParams, type GetParentsParams, type GetStudentsParams, type LevelDto, LevelService, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type ParentDto, ParentService, type RegisterTenantUserRequest, type Result, type StudentDto, StudentService, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateBusDto, type UpdateClassDto, type UpdateDriverDto, type UpdateLevelDto, type UpdateParentDto, type UpdateStudentDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };

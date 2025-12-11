@@ -14,5 +14,6 @@ public interface IClassRepository
     Task<Class> UpdateAsync(Class entity, CancellationToken cancellationToken = default);
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> BranchExistsAsync(Guid branchId, CancellationToken cancellationToken = default);
+    Task<bool> LevelExistsAsync(Guid levelId, Guid branchId, CancellationToken cancellationToken = default);
     Task<bool> TeacherExistsAsync(Guid teacherId, Guid branchId, CancellationToken cancellationToken = default);
 }

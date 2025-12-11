@@ -54,6 +54,8 @@ public class GetClassesQueryHandler
             IsActive = c.IsActive,
             BranchId = c.BranchId,
             BranchName = c.Branch.Name,
+            LevelId = c.LevelId,
+            LevelName = c.Level?.Name,
             TeacherId = c.TeacherId,
             TeacherName = c.Teacher != null ? $"{c.Teacher.FirstName} {c.Teacher.LastName}" : null,
             StudentCount = c.Students.Count,

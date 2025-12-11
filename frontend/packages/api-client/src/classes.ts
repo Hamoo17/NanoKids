@@ -12,6 +12,8 @@ export interface ClassDto {
   isActive: boolean;
   branchId: string;
   branchName: string;
+  levelId?: string;
+  levelName?: string;
   teacherId?: string;
   teacherName?: string;
   studentCount: number;
@@ -25,6 +27,7 @@ export interface CreateClassDto {
   capacity: number;
   ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
   branchId: string;
+  levelId?: string;
   teacherId?: string;
   isActive?: boolean;
 }
@@ -34,6 +37,7 @@ export interface UpdateClassDto {
   description?: string;
   capacity: number;
   ageGroup: 'Infant' | 'Toddler' | 'PreSchool' | 'Kindergarten';
+  levelId?: string;
   teacherId?: string;
   isActive: boolean;
 }

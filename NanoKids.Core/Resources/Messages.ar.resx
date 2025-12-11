@@ -145,6 +145,29 @@
     <value>تم حذف الفصل بنجاح</value>
   </data>
   
+  <!-- رسائل المستويات -->
+  <data name="Level_NotFound" xml:space="preserve">
+    <value>لم يتم العثور على المستوى</value>
+  </data>
+  <data name="Level_CreateSuccess" xml:space="preserve">
+    <value>تم إنشاء المستوى بنجاح</value>
+  </data>
+  <data name="Level_UpdateSuccess" xml:space="preserve">
+    <value>تم تحديث المستوى بنجاح</value>
+  </data>
+  <data name="Level_DeleteSuccess" xml:space="preserve">
+    <value>تم حذف المستوى بنجاح</value>
+  </data>
+  <data name="Level_NameExists" xml:space="preserve">
+    <value>المستوى بالاسم '{0}' موجود بالفعل في هذا الفرع</value>
+  </data>
+  <data name="Level_CannotDeleteClasses" xml:space="preserve">
+    <value>لا يمكن حذف المستوى المرتبط بفصول نشطة. يرجى إزالة أو إعادة تعيين الفصول أولاً.</value>
+  </data>
+  <data name="Level_CannotDeleteStudents" xml:space="preserve">
+    <value>لا يمكن حذف المستوى المرتبط بطلاب نشطين. يرجى إزالة أو إعادة تعيين الطلاب أولاً.</value>
+  </data>
+  
   <!-- رسائل الطلاب -->
   <data name="Student_NotFound" xml:space="preserve">
     <value>لم يتم العثور على الطالب</value>

@@ -27,6 +27,14 @@ public class CreateClassCommandHandler
         if (!branchExists)
             throw new InvalidOperationException("Branch not found");
 
+        // Validate level exists if provided
+        if (dto.LevelId.HasValue)
+        {
+            var levelExists = await _repository.LevelExistsAsync(dto.LevelId.Value, dto.BranchId, cancellationToken);
+            if (!levelExists)
+                throw new InvalidOperationException("Level not found in the specified branch");
+        }
+
         // Validate teacher exists if provided
         if (dto.TeacherId.HasValue)
         {
@@ -43,6 +51,7 @@ public class CreateClassCommandHandler
             Capacity = dto.Capacity,
             AgeGroup = dto.AgeGroup,
             BranchId = dto.BranchId,
+            LevelId = dto.LevelId,
             TeacherId = dto.TeacherId,
             IsActive = dto.IsActive,
             CreatedAt = DateTime.UtcNow,
@@ -61,6 +70,8 @@ public class CreateClassCommandHandler
             IsActive = created.IsActive,
             BranchId = created.BranchId,
             BranchName = created.Branch.Name,
+            LevelId = created.LevelId,
+            LevelName = created.Level?.Name,
             TeacherId = created.TeacherId,
             TeacherName = created.Teacher != null ? $"{created.Teacher.FirstName} {created.Teacher.LastName}" : null,
             StudentCount = created.Students.Count,

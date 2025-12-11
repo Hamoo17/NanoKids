@@ -18,6 +18,7 @@ public class ClassRepository : IClassRepository
     {
         return await _context.Classes
             .Include(c => c.Branch)
+            .Include(c => c.Level)
             .Include(c => c.Teacher)
             .Include(c => c.Students)
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
@@ -34,6 +35,7 @@ public class ClassRepository : IClassRepository
     {
         var query = _context.Classes
             .Include(c => c.Branch)
+            .Include(c => c.Level)
             .Include(c => c.Teacher)
             .Include(c => c.Students)
             .AsQueryable();
@@ -133,6 +135,12 @@ public class ClassRepository : IClassRepository
     public async Task<bool> BranchExistsAsync(Guid branchId, CancellationToken cancellationToken = default)
     {
         return await _context.Branches.AnyAsync(b => b.Id == branchId, cancellationToken);
+    }
+
+    public async Task<bool> LevelExistsAsync(Guid levelId, Guid branchId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Levels
+            .AnyAsync(l => l.Id == levelId && l.BranchId == branchId && !l.IsDeleted, cancellationToken);
     }
 
     public async Task<bool> TeacherExistsAsync(Guid teacherId, Guid branchId, CancellationToken cancellationToken = default)

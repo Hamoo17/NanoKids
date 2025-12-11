@@ -145,6 +145,29 @@
     <value>Class deleted successfully</value>
   </data>
   
+  <!-- Level Messages -->
+  <data name="Level_NotFound" xml:space="preserve">
+    <value>Level not found</value>
+  </data>
+  <data name="Level_CreateSuccess" xml:space="preserve">
+    <value>Level created successfully</value>
+  </data>
+  <data name="Level_UpdateSuccess" xml:space="preserve">
+    <value>Level updated successfully</value>
+  </data>
+  <data name="Level_DeleteSuccess" xml:space="preserve">
+    <value>Level deleted successfully</value>
+  </data>
+  <data name="Level_NameExists" xml:space="preserve">
+    <value>A level with the name '{0}' already exists in this branch</value>
+  </data>
+  <data name="Level_CannotDeleteClasses" xml:space="preserve">
+    <value>Cannot delete level with active classes. Please remove or reassign classes first.</value>
+  </data>
+  <data name="Level_CannotDeleteStudents" xml:space="preserve">
+    <value>Cannot delete level with active students. Please remove or reassign students first.</value>
+  </data>
+  
   <!-- Student Messages -->
   <data name="Student_NotFound" xml:space="preserve">
     <value>Student not found</value>
@@ -237,5 +260,25 @@
   </data>
   <data name="General_InvalidOperation" xml:space="preserve">
     <value>Invalid operation</value>
+  </data>
+
+  <!-- Parent Messages -->
+  <data name="Parent_NotFound" xml:space="preserve">
+    <value>Parent not found</value>
+  </data>
+  <data name="Parent_CreateSuccess" xml:space="preserve">
+    <value>Parent created successfully</value>
+  </data>
+  <data name="Parent_UpdateSuccess" xml:space="preserve">
+    <value>Parent updated successfully</value>
+  </data>
+  <data name="Parent_DeleteSuccess" xml:space="preserve">
+    <value>Parent deleted successfully</value>
+  </data>
+  <data name="Parent_EmailExists" xml:space="preserve">
+    <value>A parent with the email '{0}' already exists in this branch</value>
+  </data>
+  <data name="Parent_CannotDeleteActiveStudents" xml:space="preserve">
+    <value>Cannot delete parent with active students. Please deactivate or reassign students first</value>
   </data>
 </root>

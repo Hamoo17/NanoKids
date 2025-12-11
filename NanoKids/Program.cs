@@ -156,6 +156,9 @@ builder.Services.AddScoped<NanoKids.Core.Interfaces.IBranchRepository, NanoKids.
 builder.Services.AddScoped<NanoKids.Core.Interfaces.ITenantSettingsRepository, NanoKids.Infrastructure.Repositories.TenantSettingsRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IBusRepository, NanoKids.Infrastructure.Repositories.BusRepository>();
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IDriverRepository, NanoKids.Infrastructure.Repositories.DriverRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.ILevelRepository, NanoKids.Infrastructure.Repositories.LevelRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IParentRepository, NanoKids.Infrastructure.Repositories.ParentRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IStudentRepository, NanoKids.Infrastructure.Repositories.StudentRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Queries.IPlanRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Commands.IPlanWriteRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 
@@ -165,6 +168,13 @@ builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassByIdQuer
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.CreateClassCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.UpdateClassCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Classes.Commands.DeleteClassCommandHandler>();
+
+// Level management handlers
+builder.Services.AddScoped<NanoKids.Application.Levels.Queries.GetLevelsQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Levels.Queries.GetLevelByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Levels.Commands.CreateLevelCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Levels.Commands.UpdateLevelCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Levels.Commands.DeleteLevelCommandHandler>();
 
 // Bus management handlers
 builder.Services.AddScoped<NanoKids.Application.Buses.Queries.GetBusesQueryHandler>();
@@ -179,6 +189,20 @@ builder.Services.AddScoped<NanoKids.Application.Drivers.Queries.GetDriverByIdQue
 builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.CreateDriverCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.UpdateDriverCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Drivers.Commands.DeleteDriverCommandHandler>();
+
+// Parent management handlers
+builder.Services.AddScoped<NanoKids.Application.Parents.Queries.GetParentsQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Parents.Queries.GetParentByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Parents.Commands.CreateParentCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Parents.Commands.UpdateParentCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Parents.Commands.DeleteParentCommandHandler>();
+
+// Student management handlers
+builder.Services.AddScoped<NanoKids.Application.Students.Queries.GetStudentsQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Students.Queries.GetStudentByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Students.Commands.CreateStudentCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Students.Commands.UpdateStudentCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Students.Commands.DeleteStudentCommandHandler>();
 
 // Branch management handlers
 builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchesQueryHandler>();
@@ -213,6 +237,14 @@ builder.Services.AddScoped<SaasPlatformSeeder>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<NanoKids.Application.Tenants.Validators.CreateTenantRequestValidator>();
 builder.Services.AddFluentValidationAutoValidation();
+
+// Parent validators
+builder.Services.AddScoped<NanoKids.Application.Parents.Validators.CreateParentDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.Parents.Validators.UpdateParentDtoValidator>();
+
+// Student validators
+builder.Services.AddScoped<NanoKids.Application.Students.Validators.CreateStudentDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.Students.Validators.UpdateStudentDtoValidator>();
 
 // ===== CORS Configuration =====
 
