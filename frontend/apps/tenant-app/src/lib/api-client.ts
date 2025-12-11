@@ -1,4 +1,5 @@
 import { useRouter } from 'next/navigation';
+import { useBranchContext } from '@/contexts/BranchContext';
 import { getApiClient } from './api';
 
 /**
@@ -7,8 +8,12 @@ import { getApiClient } from './api';
  */
 export function useApiClient() {
   const router = useRouter();
+  const { getBranchHeader } = useBranchContext();
   
-  return getApiClient(() => {
-    router.push('/login');
-  });
+  return getApiClient(
+    () => {
+      router.push('/login');
+    },
+    getBranchHeader
+  );
 }

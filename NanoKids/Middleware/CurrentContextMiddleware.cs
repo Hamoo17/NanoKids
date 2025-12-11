@@ -45,6 +45,7 @@ public class CurrentContextMiddleware
 
         // Populate current branch context from user's branch or X-Branch header
         // This determines which branch's data is being accessed
+        // Supports single branch ID or comma-separated list of branch IDs
         var branchClaim = context.User.FindFirst("branch_id")?.Value;
         if (!string.IsNullOrEmpty(branchClaim) && Guid.TryParse(branchClaim, out var branchId))
         {
@@ -52,9 +53,33 @@ public class CurrentContextMiddleware
         }
         else if (context.Request.Headers.TryGetValue("X-Branch", out var branchHeader))
         {
-            if (Guid.TryParse(branchHeader, out var headerBranchId))
+            var branchHeaderValue = branchHeader.ToString();
+            
+            // Check if it's a comma-separated list of branch IDs
+            if (branchHeaderValue.Contains(','))
             {
+                // Multiple branches - parse all valid GUIDs
+                var branchIds = branchHeaderValue
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(id => id.Trim())
+                    .Where(id => Guid.TryParse(id, out _))
+                    .Select(id => Guid.Parse(id))
+                    .ToList();
+                
+                if (branchIds.Count > 0)
+                {
+                    // Store all branch IDs for filtering
+                    currentBranch.BranchIds = branchIds;
+                    
+                    // Set the first one as the primary for backward compatibility
+                    currentBranch.BranchId = branchIds[0];
+                }
+            }
+            else if (Guid.TryParse(branchHeaderValue, out var headerBranchId))
+            {
+                // Single branch ID
                 currentBranch.BranchId = headerBranchId;
+                currentBranch.BranchIds = new List<Guid> { headerBranchId };
             }
         }
 

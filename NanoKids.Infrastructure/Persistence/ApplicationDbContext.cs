@@ -209,6 +209,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     /// <summary>
     /// Applies global query filters for all entities inheriting from BranchScopedEntity.
     /// Filters by soft delete (IsDeleted) and current branch context.
+    /// Supports single branch or multiple branches filtering.
     /// </summary>
     private void ApplyBranchScopedQueryFilters(ModelBuilder builder)
     {
@@ -233,11 +234,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
                     currentBranchField, 
                     nameof(CurrentBranchService.BranchId));
                 
-                // _currentBranch == null || _currentBranch.BranchId == null || e.BranchId == _currentBranch.BranchId
+                // _currentBranch.BranchIds
+                var currentBranchIdsProperty = System.Linq.Expressions.Expression.Property(
+                    currentBranchField, 
+                    nameof(CurrentBranchService.BranchIds));
+                
+                // _currentBranch == null
                 var currentBranchIsNull = System.Linq.Expressions.Expression.Equal(
                     currentBranchField,
                     System.Linq.Expressions.Expression.Constant(null, typeof(CurrentBranchService)));
                 
+                // _currentBranch.BranchId == null
                 var currentBranchIdIsNull = System.Linq.Expressions.Expression.Equal(
                     currentBranchIdProperty,
                     System.Linq.Expressions.Expression.Constant(null, typeof(Guid?)));
@@ -245,15 +252,35 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
                 // Convert e.BranchId (Guid) to nullable for comparison
                 var branchIdNullable = System.Linq.Expressions.Expression.Convert(branchIdProperty, typeof(Guid?));
                 
+                // e.BranchId == _currentBranch.BranchId (single branch match)
                 var branchIdMatches = System.Linq.Expressions.Expression.Equal(
                     branchIdNullable,
                     currentBranchIdProperty);
                 
+                // _currentBranch.BranchIds != null && _currentBranch.BranchIds.Contains(e.BranchId) (multi-branch match)
+                var branchIdsNotNull = System.Linq.Expressions.Expression.NotEqual(
+                    currentBranchIdsProperty,
+                    System.Linq.Expressions.Expression.Constant(null, typeof(List<Guid>)));
+                
+                var containsMethod = typeof(List<Guid>).GetMethod("Contains", new[] { typeof(Guid) })!;
+                var branchIdsContains = System.Linq.Expressions.Expression.Call(
+                    currentBranchIdsProperty,
+                    containsMethod,
+                    branchIdProperty);
+                
+                var multiBranchMatch = System.Linq.Expressions.Expression.AndAlso(
+                    branchIdsNotNull,
+                    branchIdsContains);
+                
+                // Single branch match OR multi-branch match
+                var anyBranchMatch = System.Linq.Expressions.Expression.OrElse(branchIdMatches, multiBranchMatch);
+                
+                // Final: _currentBranch == null || _currentBranch.BranchId == null || (single match) || (multi match)
                 var branchFilter = System.Linq.Expressions.Expression.OrElse(
                     currentBranchIsNull,
-                    System.Linq.Expressions.Expression.OrElse(currentBranchIdIsNull, branchIdMatches));
+                    System.Linq.Expressions.Expression.OrElse(currentBranchIdIsNull, anyBranchMatch));
                 
-                // Final filter: !e.IsDeleted && (_currentBranch == null || _currentBranch.BranchId == null || e.BranchId == _currentBranch.BranchId)
+                // Final filter: !e.IsDeleted && branchFilter
                 var combinedFilter = System.Linq.Expressions.Expression.AndAlso(isNotDeleted, branchFilter);
                 
                 var lambda = System.Linq.Expressions.Expression.Lambda(combinedFilter, parameter);

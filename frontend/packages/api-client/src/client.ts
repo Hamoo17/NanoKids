@@ -8,6 +8,7 @@ export interface ApiClientConfig {
   getRefreshToken?: () => string | null;
   setTokens?: (token: string, refreshToken: string) => void;
   getTenantId?: () => string | null;
+  getBranchIds?: () => string | undefined;
   authType?: 'master' | 'tenant';
 }
 
@@ -35,7 +36,7 @@ export class ApiClient {
   }
 
   private setupInterceptors() {
-    // Request interceptor - add auth token and tenant header
+    // Request interceptor - add auth token, tenant header, and branch header
     this.client.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         const token = this.config.getToken?.();
@@ -46,6 +47,12 @@ export class ApiClient {
         const tenantId = this.config.getTenantId?.();
         if (tenantId) {
           config.headers['X-Tenant'] = tenantId;
+        }
+
+        // Add X-Branch header for multi-branch filtering
+        const branchIds = this.config.getBranchIds?.();
+        if (branchIds) {
+          config.headers['X-Branch'] = branchIds;
         }
 
         return config;

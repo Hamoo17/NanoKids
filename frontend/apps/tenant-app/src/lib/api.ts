@@ -1,4 +1,4 @@
-import { createTenantApiClient } from '@nanokids/api-client';
+import { createApiClient, type ApiClientConfig } from '@nanokids/api-client';
 import { useRouter } from 'next/navigation';
 
 /**
@@ -60,26 +60,80 @@ export function getApiBaseUrl(): string {
 export function useApi() {
   const router = useRouter();
   
-  const api = createTenantApiClient(
-    getApiBaseUrl(),
-    getTenantId() || undefined,
-    () => {
-      // Redirect to login on authentication failure
+  const config: ApiClientConfig = {
+    baseURL: getApiBaseUrl(),
+    authType: 'tenant',
+    getToken: () => {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('tenant_token');
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('tenant_refreshToken');
+      }
+      return null;
+    },
+    setTokens: (token: string, refreshToken: string) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('tenant_token', token);
+        localStorage.setItem('tenant_refreshToken', refreshToken);
+      }
+    },
+    getTenantId: () => getTenantId(),
+    onUnauthorized: () => {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('tenant_token');
+        localStorage.removeItem('tenant_refreshToken');
+        localStorage.removeItem('tenant_user');
+        localStorage.removeItem('tenantId');
+      }
       router.push('/login');
     }
-  );
+  };
   
-  return api;
+  return createApiClient(config);
 }
 
 /**
  * Get API client instance for server-side or non-React contexts.
- * Pass a custom logout handler.
+ * Pass a custom logout handler and optional branch IDs getter.
  */
-export function getApiClient(onLogout?: () => void) {
-  return createTenantApiClient(
-    getApiBaseUrl(),
-    getTenantId() || undefined,
-    onLogout
-  );
+export function getApiClient(onLogout?: () => void, getBranchIds?: () => string | undefined) {
+  const config: ApiClientConfig = {
+    baseURL: getApiBaseUrl(),
+    authType: 'tenant',
+    getToken: () => {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('tenant_token');
+      }
+      return null;
+    },
+    getRefreshToken: () => {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('tenant_refreshToken');
+      }
+      return null;
+    },
+    setTokens: (token: string, refreshToken: string) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('tenant_token', token);
+        localStorage.setItem('tenant_refreshToken', refreshToken);
+      }
+    },
+    getTenantId: () => getTenantId(),
+    getBranchIds: getBranchIds,
+    onUnauthorized: () => {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('tenant_token');
+        localStorage.removeItem('tenant_refreshToken');
+        localStorage.removeItem('tenant_user');
+        localStorage.removeItem('tenantId');
+      }
+      onLogout?.();
+    }
+  };
+
+  return createApiClient(config);
 }

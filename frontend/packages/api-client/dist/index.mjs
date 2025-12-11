@@ -32,6 +32,10 @@ var ApiClient = class {
         if (tenantId) {
           config.headers["X-Tenant"] = tenantId;
         }
+        const branchIds = this.config.getBranchIds?.();
+        if (branchIds) {
+          config.headers["X-Branch"] = branchIds;
+        }
         return config;
       },
       (error) => Promise.reject(error)

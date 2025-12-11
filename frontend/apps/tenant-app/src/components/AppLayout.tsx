@@ -5,7 +5,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { getApiBaseUrl } from '@/lib/api-utils';
-import { BranchSelector } from './BranchSelector';
+import { BranchProvider } from '@/contexts/BranchContext';
+import { NavbarBranchSelector } from './NavbarBranchSelector';
 import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppLayoutProps {
@@ -174,39 +175,40 @@ export default function AppLayout({ children }: AppLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Mobile Overlay */}
-      {isDrawerOpen && !isDesktop && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"
-          onClick={() => setIsDrawerOpen(false)}
-        />
-      )}
+    <BranchProvider>
+      <div className="min-h-screen bg-gray-50">
+        {/* Mobile Overlay */}
+        {isDrawerOpen && !isDesktop && (
+          <div
+            className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"
+            onClick={() => setIsDrawerOpen(false)}
+          />
+        )}
 
-      {/* App Bar */}
-      <header className="fixed top-0 inset-x-0 h-14 sm:h-16 bg-white shadow-md z-40 flex items-center px-3 sm:px-4">
-        <button
-          onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-        >
-          <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+        {/* App Bar */}
+        <header className="fixed top-0 inset-x-0 h-14 sm:h-16 bg-white shadow-md z-40 flex items-center px-3 sm:px-4">
+          <button
+            onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            <svg className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
-        <div className="flex-1 flex items-center gap-4 mx-2 sm:mx-4">
-          <h1 className="text-base sm:text-xl font-bold text-green-600 truncate">{user.tenantName || 'NanoKids'}</h1>
-        </div>
+          <div className="flex-1 flex items-center gap-4 mx-2 sm:mx-4">
+            <h1 className="text-base sm:text-xl font-bold text-green-600 truncate">{user.tenantName || 'NanoKids'}</h1>
+          </div>
 
-        {/* Branch Selector */}
-        <div className="hidden md:flex">
-          <BranchSelector />
-        </div>
+          {/* Branch Selector */}
+          <div className="hidden md:flex mr-2">
+            <NavbarBranchSelector />
+          </div>
 
-        {/* Language Switcher */}
-        <div className="mx-2 sm:mx-4">
-          <LanguageSwitcher />
-        </div>
+          {/* Language Switcher */}
+          <div className="mx-2 sm:mx-4">
+            <LanguageSwitcher />
+          </div>
 
         {/* Account Menu */}
         <div className="relative">
@@ -304,5 +306,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <div className="p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
     </div>
+    </BranchProvider>
   );
 }

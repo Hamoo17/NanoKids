@@ -93,7 +93,9 @@ public class CreateStudentCommandHandler
             DateOfBirth = dto.DateOfBirth,
             Gender = gender,
             IsActive = dto.IsActive,
-            EnrollmentDate = dto.EnrollmentDate == null ? DateTime.SpecifyKind((DateTime)dto.EnrollmentDate, DateTimeKind.Utc) : DateTime.UtcNow,
+            EnrollmentDate = dto.EnrollmentDate.HasValue 
+                ? DateTime.SpecifyKind(dto.EnrollmentDate.Value, DateTimeKind.Utc) 
+                : null,
             Period = dto.Period,
             Address = dto.Address,
             BranchId = dto.BranchId,
@@ -101,7 +103,7 @@ public class CreateStudentCommandHandler
             LevelId = dto.LevelId,
             ClassId = dto.ClassId,
             BusId = dto.BusId,
-            WithdrawalDate = DateTime.UtcNow,
+            WithdrawalDate = null,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };

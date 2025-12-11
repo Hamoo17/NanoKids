@@ -94,8 +94,12 @@ public class UpdateStudentCommandHandler
         entity.DateOfBirth = dto.DateOfBirth;
         entity.Gender = gender;
         entity.IsActive = dto.IsActive;
-        entity.EnrollmentDate = dto.EnrollmentDate;
-        entity.WithdrawalDate = dto.WithdrawalDate;
+        entity.EnrollmentDate = dto.EnrollmentDate.HasValue 
+            ? DateTime.SpecifyKind(dto.EnrollmentDate.Value, DateTimeKind.Utc) 
+            : null;
+        entity.WithdrawalDate = dto.WithdrawalDate.HasValue 
+            ? DateTime.SpecifyKind(dto.WithdrawalDate.Value, DateTimeKind.Utc) 
+            : null;
         entity.Period = dto.Period;
         entity.Address = dto.Address;
         entity.ParentId = dto.ParentId;

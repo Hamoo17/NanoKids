@@ -14,7 +14,18 @@ public class CurrentBranchService
     public Guid? BranchId { get; set; }
 
     /// <summary>
+    /// List of selected branch IDs for multi-branch filtering.
+    /// Empty or null if all branches are selected.
+    /// </summary>
+    public List<Guid>? BranchIds { get; set; }
+
+    /// <summary>
     /// Whether the current user has access to all branches.
     /// </summary>
-    public bool HasAllBranchAccess => BranchId is null;
+    public bool HasAllBranchAccess => BranchId is null || (BranchIds is null || BranchIds.Count == 0);
+
+    /// <summary>
+    /// Whether multiple branches are selected for filtering.
+    /// </summary>
+    public bool HasMultipleBranches => BranchIds is not null && BranchIds.Count > 1;
 }

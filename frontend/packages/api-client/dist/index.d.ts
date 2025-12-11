@@ -154,6 +154,7 @@ interface ApiClientConfig {
     getRefreshToken?: () => string | null;
     setTokens?: (token: string, refreshToken: string) => void;
     getTenantId?: () => string | null;
+    getBranchIds?: () => string | undefined;
     authType?: 'master' | 'tenant';
 }
 /**
