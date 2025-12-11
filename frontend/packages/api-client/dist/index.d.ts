@@ -746,6 +746,7 @@ interface GetStudentsParams {
     classId?: string;
     levelId?: string;
     parentId?: string;
+    gender?: string;
     isActive?: boolean;
     searchTerm?: string;
 }

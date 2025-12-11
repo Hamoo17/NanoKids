@@ -405,3 +405,4 @@ appsettings.Local.json
 
 # Mac files
 .DS_Store
+/frontend/packages/api-client/dist
