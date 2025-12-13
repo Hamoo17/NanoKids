@@ -22,7 +22,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   AlertDialog, 
   AlertDialogAction, 
@@ -217,7 +216,7 @@ export default function StudentAttendancePage() {
             branchId: selectedBranchId || undefined,
             fromDate: bulkAttendanceDate,
             toDate: bulkAttendanceDate,
-            attendanceStatus: 'Absent'
+            status: 'Absent'
           });
 
           if (attendanceResult.success && attendanceResult.data) {
