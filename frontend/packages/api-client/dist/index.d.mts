@@ -761,6 +761,339 @@ declare class StudentService extends ApiClient {
 }
 
 /**
+ * Role read DTO - matches backend RoleDto
+ */
+interface RoleDto {
+    id: string;
+    roleName: string;
+    branchId: string;
+    branchName: string;
+    staffCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+/**
+ * Create DTO - for POST requests
+ */
+interface CreateRoleDto {
+    roleName: string;
+    branchId: string;
+}
+/**
+ * Update DTO - for PUT requests
+ */
+interface UpdateRoleDto {
+    roleName: string;
+}
+/**
+ * Query parameters for list endpoint
+ */
+interface GetRolesParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    searchTerm?: string;
+}
+/**
+ * Service for Role CRUD operations.
+ * Extends ApiClient to inherit axios configuration and interceptors.
+ */
+declare class RoleService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of roles with optional filters.
+     * @param params Query parameters for filtering and pagination
+     * @returns Paginated result wrapped in Result<T>
+     */
+    getRoles(params?: GetRolesParams): Promise<Result<PagedResult<RoleDto>>>;
+    /**
+     * Get a specific role by ID.
+     * @param id Role ID (Guid)
+     * @returns Single role wrapped in Result<T>
+     */
+    getRoleById(id: string): Promise<Result<RoleDto>>;
+    /**
+     * Create a new role.
+     * @param dto Create data transfer object
+     * @returns Created role wrapped in Result<T>
+     */
+    createRole(dto: CreateRoleDto): Promise<Result<RoleDto>>;
+    /**
+     * Update an existing role.
+     * @param id Role ID to update
+     * @param dto Update data transfer object
+     * @returns Updated role wrapped in Result<T>
+     */
+    updateRole(id: string, dto: UpdateRoleDto): Promise<Result<RoleDto>>;
+    /**
+     * Delete a role (soft delete).
+     * @param id Role ID to delete
+     * @returns Success result
+     */
+    deleteRole(id: string): Promise<Result<void>>;
+}
+
+/**
+ * Staff read DTO - matches backend StaffDto
+ */
+interface StaffDto {
+    id: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    phone?: string;
+    hireDate?: string;
+    baseSalary: number;
+    deviceUserID?: string;
+    isActive: boolean;
+    workStartTime?: string;
+    workEndTime?: string;
+    gracePeriod: number;
+    show_salary: boolean;
+    show_attend: boolean;
+    show_Leave: boolean;
+    work_days: number;
+    roleID?: string;
+    roleName?: string;
+    userId?: string;
+    branchId: string;
+    branchName: string;
+    classCount: number;
+    createdAt: string;
+    updatedAt: string;
+}
+/**
+ * Create DTO - for POST requests
+ */
+interface CreateStaffDto {
+    firstName: string;
+    lastName: string;
+    phone?: string;
+    hireDate?: string;
+    baseSalary: number;
+    deviceUserID?: string;
+    isActive?: boolean;
+    workStartTime?: string;
+    workEndTime?: string;
+    gracePeriod?: number;
+    show_salary?: boolean;
+    show_attend?: boolean;
+    show_Leave?: boolean;
+    work_days?: number;
+    roleID?: string;
+    branchId: string;
+}
+/**
+ * Update DTO - for PUT requests
+ */
+interface UpdateStaffDto {
+    firstName: string;
+    lastName: string;
+    phone?: string;
+    hireDate?: string;
+    baseSalary: number;
+    deviceUserID?: string;
+    isActive: boolean;
+    workStartTime?: string;
+    workEndTime?: string;
+    gracePeriod: number;
+    show_salary: boolean;
+    show_attend: boolean;
+    show_Leave: boolean;
+    work_days: number;
+    roleID?: string;
+}
+/**
+ * Query parameters for list endpoint
+ */
+interface GetStaffParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    roleID?: string;
+    isActive?: boolean;
+    searchTerm?: string;
+}
+/**
+ * Service for Staff CRUD operations.
+ * Extends ApiClient to inherit axios configuration and interceptors.
+ */
+declare class StaffService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    /**
+     * Get paginated list of staff with optional filters.
+     * @param params Query parameters for filtering and pagination
+     * @returns Paginated result wrapped in Result<T>
+     */
+    getStaff(params?: GetStaffParams): Promise<Result<PagedResult<StaffDto>>>;
+    /**
+     * Get a specific staff member by ID.
+     * @param id Staff ID (Guid)
+     * @returns Single staff member wrapped in Result<T>
+     */
+    getStaffById(id: string): Promise<Result<StaffDto>>;
+    /**
+     * Create a new staff member.
+     * @param dto Create data transfer object
+     * @returns Created staff member wrapped in Result<T>
+     */
+    createStaff(dto: CreateStaffDto): Promise<Result<StaffDto>>;
+    /**
+     * Update an existing staff member.
+     * @param id Staff ID to update
+     * @param dto Update data transfer object
+     * @returns Updated staff member wrapped in Result<T>
+     */
+    updateStaff(id: string, dto: UpdateStaffDto): Promise<Result<StaffDto>>;
+    /**
+     * Delete a staff member (soft delete).
+     * @param id Staff ID to delete
+     * @returns Success result
+     */
+    deleteStaff(id: string): Promise<Result<void>>;
+}
+
+interface StudentDailyTrackingDto {
+    id: string;
+    studentId: string;
+    studentName: string;
+    trackingDate: string;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    checkInTime?: string;
+    checkOutTime?: string;
+    meals?: string;
+    medicine?: string;
+    activities?: string;
+    toiletVisits?: string;
+    mood?: string;
+    behavior?: string;
+    waterTakenCount: number;
+    napTime?: string;
+    notes?: string;
+    branchId: string;
+    branchName: string;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateStudentDailyTrackingDto {
+    studentId: string;
+    trackingDate: string;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    checkInTime?: string;
+    checkOutTime?: string;
+    meals?: string;
+    medicine?: string;
+    activities?: string;
+    toiletVisits?: string;
+    mood?: string;
+    behavior?: string;
+    waterTakenCount: number;
+    napTime?: string;
+    notes?: string;
+    branchId: string;
+}
+interface UpdateStudentDailyTrackingDto {
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    checkInTime?: string;
+    checkOutTime?: string;
+    meals?: string;
+    medicine?: string;
+    activities?: string;
+    toiletVisits?: string;
+    mood?: string;
+    behavior?: string;
+    waterTakenCount: number;
+    napTime?: string;
+    notes?: string;
+}
+interface GetStudentDailyTrackingParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    studentId?: string;
+    trackingDate?: string;
+    searchTerm?: string;
+}
+declare class StudentDailyTrackingService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    getStudentDailyTrackings(params: GetStudentDailyTrackingParams): Promise<Result<PagedResult<StudentDailyTrackingDto>>>;
+    getStudentDailyTrackingById(id: string): Promise<Result<StudentDailyTrackingDto>>;
+    createStudentDailyTracking(dto: CreateStudentDailyTrackingDto): Promise<Result<StudentDailyTrackingDto>>;
+    updateStudentDailyTracking(id: string, dto: UpdateStudentDailyTrackingDto): Promise<Result<StudentDailyTrackingDto>>;
+    deleteStudentDailyTracking(id: string): Promise<Result<null>>;
+}
+
+interface StudentAttendanceDto {
+    id: string;
+    studentId: string;
+    studentName: string;
+    branchId: string;
+    branchName: string;
+    date: string;
+    checkInTime: string | null;
+    checkOutTime: string | null;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    reason: string | null;
+    classId: string | null;
+    className: string | null;
+    levelId: string | null;
+    levelName: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+interface CreateStudentAttendanceDto {
+    studentId: string;
+    date: string;
+    checkInTime?: string | null;
+    checkOutTime?: string | null;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    reason?: string | null;
+    branchId: string;
+}
+interface UpdateStudentAttendanceDto {
+    checkInTime?: string | null;
+    checkOutTime?: string | null;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    reason?: string | null;
+}
+interface BulkAttendanceDto {
+    date: string;
+    branchId: string;
+    classId?: string | null;
+    levelId?: string | null;
+    entries: StudentAttendanceEntry[];
+}
+interface StudentAttendanceEntry {
+    studentId: string;
+    attendanceStatus: 'Present' | 'Absent' | 'Late' | 'Excused';
+    checkInTime?: string | null;
+    checkOutTime?: string | null;
+    reason?: string | null;
+}
+interface GetStudentAttendanceParams {
+    pageNumber?: number;
+    pageSize?: number;
+    branchId?: string;
+    studentId?: string;
+    classId?: string;
+    levelId?: string;
+    date?: string;
+    fromDate?: string;
+    toDate?: string;
+    status?: 'Present' | 'Absent' | 'Late' | 'Excused';
+    searchTerm?: string;
+}
+declare class StudentAttendanceService extends ApiClient {
+    constructor(config: ApiClientConfig);
+    getStudentAttendances(params: GetStudentAttendanceParams): Promise<Result<PagedResult<StudentAttendanceDto>>>;
+    getStudentAttendanceById(id: string): Promise<Result<StudentAttendanceDto>>;
+    createStudentAttendance(dto: CreateStudentAttendanceDto): Promise<Result<StudentAttendanceDto>>;
+    updateStudentAttendance(id: string, dto: UpdateStudentAttendanceDto): Promise<Result<StudentAttendanceDto>>;
+    deleteStudentAttendance(id: string): Promise<Result<void>>;
+    bulkCreateAttendance(dto: BulkAttendanceDto): Promise<Result<StudentAttendanceDto[]>>;
+}
+
+/**
  * Main API client factory combining all services.
  */
 declare class NanoKidsApiClient {
@@ -774,6 +1107,10 @@ declare class NanoKidsApiClient {
     levels: LevelService;
     parents: ParentService;
     students: StudentService;
+    roles: RoleService;
+    staff: StaffService;
+    studentDailyTracking: StudentDailyTrackingService;
+    studentAttendance: StudentAttendanceService;
     constructor(config: ApiClientConfig);
     /**
      * Update base URL for all services.
@@ -818,4 +1155,4 @@ declare function createMasterApiClient(baseURL?: string, onLogout?: () => void):
  */
 declare function createTenantApiClient(baseURL?: string, tenantId?: string, onLogout?: () => void): NanoKidsApiClient;
 
-export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type BusDto, BusService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateBusDto, type CreateClassDto, type CreateDriverDto, type CreateLevelDto, type CreateMasterUserRequest, type CreateParentDto, type CreateStudentDto, type CreateTenantRequest, type DriverDto, DriverService, type GetBranchesParams, type GetBusesParams, type GetClassesParams, type GetDriversParams, type GetLevelsParams, type GetParentsParams, type GetStudentsParams, type LevelDto, LevelService, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type ParentDto, ParentService, type RegisterTenantUserRequest, type Result, type StudentDto, StudentService, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateBusDto, type UpdateClassDto, type UpdateDriverDto, type UpdateLevelDto, type UpdateParentDto, type UpdateStudentDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };
+export { ApiClient, type ApiClientConfig, type BranchDto, BranchService, type BulkAttendanceDto, type BusDto, BusService, type ChangePasswordRequest, type ChangeTenantPasswordRequest, type ClassDto, ClassService, type CreateBranchDto, type CreateBusDto, type CreateClassDto, type CreateDriverDto, type CreateLevelDto, type CreateMasterUserRequest, type CreateParentDto, type CreateRoleDto, type CreateStaffDto, type CreateStudentAttendanceDto, type CreateStudentDailyTrackingDto, type CreateStudentDto, type CreateTenantRequest, type DriverDto, DriverService, type GetBranchesParams, type GetBusesParams, type GetClassesParams, type GetDriversParams, type GetLevelsParams, type GetParentsParams, type GetRolesParams, type GetStaffParams, type GetStudentAttendanceParams, type GetStudentDailyTrackingParams, type GetStudentsParams, type LevelDto, LevelService, type LoginRequest, type LoginResponse, MasterAuthService, type MasterRole, type MasterUserResponse, NanoKidsApiClient, type PagedResult, type ParentDto, ParentService, type RegisterTenantUserRequest, type Result, type RoleDto, RoleService, type StaffDto, StaffService, type StudentAttendanceDto, type StudentAttendanceEntry, StudentAttendanceService, type StudentDailyTrackingDto, StudentDailyTrackingService, type StudentDto, StudentService, TenantAuthService, type TenantListItem, type TenantLoginRequest, type TenantLoginResponse, type TenantResponse, type TenantRole, TenantService, type TenantStatsResponse, TenantStatus, type TenantUserResponse, type TenantUsersPagedResponse, type UpdateBranchDto, type UpdateBusDto, type UpdateClassDto, type UpdateDriverDto, type UpdateLevelDto, type UpdateParentDto, type UpdateRoleDto, type UpdateStaffDto, type UpdateStudentAttendanceDto, type UpdateStudentDailyTrackingDto, type UpdateStudentDto, type UpdateTenantRequest, type UserInfo, createApiClient, createMasterApiClient, createTenantApiClient };

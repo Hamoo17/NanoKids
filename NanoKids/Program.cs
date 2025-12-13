@@ -86,7 +86,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 // ===== JWT Authentication =====
 
-var jwtSecret = builder.Configuration["Jwt:Secret"] 
+var jwtSecret = builder.Configuration["Jwt:Secret"]
     ?? throw new InvalidOperationException("JWT:Secret not configured in appsettings.json");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "NanoKids";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "NanoKids";
@@ -118,19 +118,19 @@ builder.Services.AddAuthorization(options =>
     // Full access to tenant management (create, update, delete)
     options.AddPolicy(AuthPolicies.TenantFullAccess, policy =>
         policy.RequireRole(MasterRoles.SuperAdmin));
-    
+
     // Read-only access to tenant information
     options.AddPolicy(AuthPolicies.TenantReadAccess, policy =>
         policy.RequireRole(MasterRoles.SuperAdmin, MasterRoles.CustomerServices));
-    
+
     // Modify tenant status (activate, suspend, cancel)
     options.AddPolicy(AuthPolicies.TenantStatusManagement, policy =>
         policy.RequireRole(MasterRoles.SuperAdmin));
-    
+
     // Delete tenants permanently
     options.AddPolicy(AuthPolicies.TenantDelete, policy =>
         policy.RequireRole(MasterRoles.SuperAdmin));
-    
+
     // Manage master users
     options.AddPolicy(AuthPolicies.MasterUserManagement, policy =>
         policy.RequireRole(MasterRoles.SuperAdmin));
@@ -161,6 +161,8 @@ builder.Services.AddScoped<NanoKids.Core.Interfaces.IParentRepository, NanoKids.
 builder.Services.AddScoped<NanoKids.Core.Interfaces.IStudentRepository, NanoKids.Infrastructure.Repositories.StudentRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Queries.IPlanRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
 builder.Services.AddScoped<NanoKids.Application.Plans.Commands.IPlanWriteRepository, NanoKids.Infrastructure.Repositories.PlanRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IRoleRepository, NanoKids.Infrastructure.Repositories.RoleRepository>();
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IStudentDailyTrackingRepository, NanoKids.Infrastructure.Repositories.StudentDailyTrackingRepository>();
 
 // Class management handlers
 builder.Services.AddScoped<NanoKids.Application.Classes.Queries.GetClassesQueryHandler>();
@@ -204,6 +206,23 @@ builder.Services.AddScoped<NanoKids.Application.Students.Commands.CreateStudentC
 builder.Services.AddScoped<NanoKids.Application.Students.Commands.UpdateStudentCommandHandler>();
 builder.Services.AddScoped<NanoKids.Application.Students.Commands.DeleteStudentCommandHandler>();
 
+// Role management handlers
+builder.Services.AddScoped<NanoKids.Application.Roles.Queries.GetRolesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Roles.Queries.GetRoleByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Roles.Commands.CreateRoleCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Roles.Commands.UpdateRoleCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Roles.Commands.DeleteRoleCommandHandler>();
+
+// Staff repository
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IStaffRepository, NanoKids.Infrastructure.Repositories.StaffRepository>();
+
+// Staff management handlers
+builder.Services.AddScoped<NanoKids.Application.Staff.Queries.GetStaffQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Staff.Queries.GetStaffByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.Staff.Commands.CreateStaffCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Staff.Commands.UpdateStaffCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.Staff.Commands.DeleteStaffCommandHandler>();
+
 // Branch management handlers
 builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchesQueryHandler>();
 builder.Services.AddScoped<NanoKids.Application.Branches.Queries.GetBranchByIdQueryHandler>();
@@ -230,6 +249,24 @@ builder.Services.AddScoped<NanoKids.Application.Subscriptions.Commands.CancelSub
 builder.Services.AddScoped<NanoKids.Application.Landing.Queries.ILandingContentRepository, NanoKids.Infrastructure.Repositories.LandingContentRepository>();
 builder.Services.AddScoped<NanoKids.Application.Landing.Queries.GetLandingContentQueryHandler>();
 
+// Student daily tracking handlers
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Queries.GetStudentDailyTrackingsQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Queries.GetStudentDailyTrackingByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Commands.CreateStudentDailyTrackingCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Commands.UpdateStudentDailyTrackingCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Commands.DeleteStudentDailyTrackingCommandHandler>();
+
+// Student attendance repository
+builder.Services.AddScoped<NanoKids.Core.Interfaces.IStudentAttendanceRepository, NanoKids.Infrastructure.Repositories.StudentAttendanceRepository>();
+
+// Student attendance handlers
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Queries.GetStudentAttendancesQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Queries.GetStudentAttendanceByIdQueryHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Commands.CreateStudentAttendanceCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Commands.UpdateStudentAttendanceCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Commands.DeleteStudentAttendanceCommandHandler>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Commands.BulkCreateAttendanceCommandHandler>();
+
 // SaaS Platform seeder
 builder.Services.AddScoped<SaasPlatformSeeder>();
 
@@ -245,6 +282,23 @@ builder.Services.AddScoped<NanoKids.Application.Parents.Validators.UpdateParentD
 // Student validators
 builder.Services.AddScoped<NanoKids.Application.Students.Validators.CreateStudentDtoValidator>();
 builder.Services.AddScoped<NanoKids.Application.Students.Validators.UpdateStudentDtoValidator>();
+
+// Role validators
+builder.Services.AddScoped<NanoKids.Application.Roles.Validators.CreateRoleDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.Roles.Validators.UpdateRoleDtoValidator>();
+
+// Staff validators
+builder.Services.AddScoped<NanoKids.Application.Staff.Validators.CreateStaffDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.Staff.Validators.UpdateStaffDtoValidator>();
+
+// Student daily tracking validators
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Validators.CreateStudentDailyTrackingDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.StudentDailyTracking.Validators.UpdateStudentDailyTrackingDtoValidator>();
+
+// Student attendance validators
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Validators.CreateStudentAttendanceDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Validators.UpdateStudentAttendanceDtoValidator>();
+builder.Services.AddScoped<NanoKids.Application.StudentAttendance.Validators.BulkAttendanceDtoValidator>();
 
 // ===== CORS Configuration =====
 
@@ -302,7 +356,7 @@ builder.Services.AddSwaggerGen(options =>
     // Apply security requirements to endpoints with [Authorize] attribute
     //options.OperationFilter<SecurityRequirementsOperationFilter>();
 
-        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
 
     {
 

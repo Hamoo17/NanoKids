@@ -16,7 +16,18 @@
     "confirm": "تأكيد",
     "close": "إغلاق",
     "success": "نجح",
-    "error": "خطأ"
+    "error": "خطأ",
+    "dashboard": "لوحة التحكم",
+    "users": "المستخدمين",
+    "students": "الطلاب",
+    "parents": "أولياء الأمور",
+    "staff": "الموظفين",
+    "roles": "الأدوار",
+    "classes": "الفصول",
+    "levels": "المستويات",
+    "branches": "الفروع",
+    "buses": "الحافلات",
+    "drivers": "السائقين"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -226,6 +237,10 @@
     "dashboard": "لوحة التحكم",
     "students": "الطلاب",
     "parents": "أولياء الأمور",
+    "staff": "الموظفين",
+    "roles": "الأدوار",
+    "studentTracking": "المتابعة اليومية",
+    "attendance": "الحضور والغياب",
     "classes": "الفصول",
     "levels": "المستويات",
     "branches": "الفروع",
@@ -376,5 +391,101 @@
     "deleting": "جاري الحذف...",
     "optional": "اختياري",
     "ageYears": "{age} سنة"
+  },
+  "staff": {
+    "title": "الموظفين",
+    "addStaff": "إضافة موظف",
+    "editStaff": "تعديل موظف",
+    "deleteStaff": "حذف موظف",
+    "createNewStaff": "إنشاء موظف جديد",
+    "noStaff": "لا يوجد موظفين",
+    
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "phone": "رقم الهاتف",
+    "hireDate": "تاريخ التعيين",
+    "baseSalary": "الراتب الأساسي",
+    "role": "الدور الوظيفي",
+    "status": "الحالة",
+    "branch": "الفرع",
+    "actions": "الإجراءات",
+    
+    "statusActive": "نشط",
+    "statusInactive": "غير نشط",
+    
+    "searchPlaceholder": "البحث عن موظفين...",
+    "allBranches": "جميع الفروع",
+    "allRoles": "جميع الأدوار",
+    "allStatuses": "جميع الحالات",
+    "refresh": "تحديث",
+    
+    "perPage": "في الصفحة",
+    "showingResults": "عرض {from} إلى {to} من أصل {total} نتيجة",
+    "first": "الأول",
+    "previous": "السابق",
+    "next": "التالي",
+    "last": "الأخير",
+    
+    "firstNameRequired": "الاسم الأول مطلوب",
+    "lastNameRequired": "اسم العائلة مطلوب",
+    "firstNameMaxLength": "لا يمكن أن يتجاوز الاسم الأول 128 حرف",
+    "lastNameMaxLength": "لا يمكن أن يتجاوز اسم العائلة 128 حرف",
+    "salaryMin": "الراتب يجب أن يكون على الأقل 0",
+    "branchRequired": "الفرع مطلوب",
+    "roleRequired": "الدور الوظيفي مطلوب",
+    
+    "createSuccess": "تم إنشاء الموظف بنجاح",
+    "updateSuccess": "تم تحديث الموظف بنجاح",
+    "deleteSuccess": "تم حذف الموظف بنجاح",
+    "createError": "فشل إنشاء الموظف",
+    "updateError": "فشل تحديث الموظف",
+    "deleteError": "فشل حذف الموظف",
+    
+    "deleteConfirm": "هل أنت متأكد من حذف \"{name}\"؟",
+    "saving": "جاري الحفظ...",
+    "deleting": "جاري الحذف...",
+    "optional": "اختياري",
+    "fullName": "الاسم الكامل"
+  },
+  "roles": {
+    "title": "الأدوار الوظيفية",
+    "addRole": "إضافة دور",
+    "editRole": "تعديل دور",
+    "deleteRole": "حذف دور",
+    "createNewRole": "إنشاء دور جديد",
+    "noRoles": "لا يوجد أدوار",
+    
+    "roleName": "اسم الدور",
+    "branch": "الفرع",
+    "staffCount": "عدد الموظفين",
+    "actions": "الإجراءات",
+    
+    "searchPlaceholder": "البحث عن أدوار...",
+    "allBranches": "جميع الفروع",
+    "refresh": "تحديث",
+    
+    "perPage": "في الصفحة",
+    "showingResults": "عرض {from} إلى {to} من أصل {total} نتيجة",
+    "first": "الأول",
+    "previous": "السابق",
+    "next": "التالي",
+    "last": "الأخير",
+    
+    "roleNameRequired": "اسم الدور مطلوب",
+    "roleNameMaxLength": "لا يمكن أن يتجاوز اسم الدور 128 حرف",
+    "branchRequired": "الفرع مطلوب",
+    
+    "createSuccess": "تم إنشاء الدور بنجاح",
+    "updateSuccess": "تم تحديث الدور بنجاح",
+    "deleteSuccess": "تم حذف الدور بنجاح",
+    "createError": "فشل إنشاء الدور",
+    "updateError": "فشل تحديث الدور",
+    "deleteError": "فشل حذف الدور",
+    
+    "deleteConfirm": "هل أنت متأكد من حذف \"{name}\"؟",
+    "saving": "جاري الحفظ...",
+    "deleting": "جاري الحذف...",
+    "optional": "اختياري",
+    "allRolesOption": "جميع الأدوار"
   }
 }

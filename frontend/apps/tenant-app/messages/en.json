@@ -16,7 +16,18 @@
     "confirm": "Confirm",
     "close": "Close",
     "success": "Success",
-    "error": "Error"
+    "error": "Error",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "students": "Students",
+    "parents": "Parents",
+    "staff": "Staff",
+    "roles": "Roles",
+    "classes": "Classes",
+    "levels": "Levels",
+    "branches": "Branches",
+    "buses": "Buses",
+    "drivers": "Drivers"
   },
   "auth": {
     "login": "Login",
@@ -226,6 +237,10 @@
     "dashboard": "Dashboard",
     "students": "Students",
     "parents": "Parents",
+    "staff": "Staff",
+    "roles": "Roles",
+    "studentTracking": "Daily Tracking",
+    "attendance": "Attendance",
     "classes": "Classes",
     "levels": "Levels",
     "branches": "Branches",
@@ -376,5 +391,101 @@
     "deleting": "Deleting...",
     "optional": "Optional",
     "ageYears": "{age} years old"
+  },
+  "staff": {
+    "title": "Staff Members",
+    "addStaff": "Add Staff",
+    "editStaff": "Edit Staff",
+    "deleteStaff": "Delete Staff",
+    "createNewStaff": "Create New Staff Member",
+    "noStaff": "No staff members found",
+    
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone",
+    "hireDate": "Hire Date",
+    "baseSalary": "Base Salary",
+    "role": "Role",
+    "status": "Status",
+    "branch": "Branch",
+    "actions": "Actions",
+    
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    
+    "searchPlaceholder": "Search staff members...",
+    "allBranches": "All Branches",
+    "allRoles": "All Roles",
+    "allStatuses": "All Statuses",
+    "refresh": "Refresh",
+    
+    "perPage": "per page",
+    "showingResults": "Showing {from} to {to} of {total} results",
+    "first": "First",
+    "previous": "Previous",
+    "next": "Next",
+    "last": "Last",
+    
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "firstNameMaxLength": "First name cannot exceed 128 characters",
+    "lastNameMaxLength": "Last name cannot exceed 128 characters",
+    "salaryMin": "Salary must be at least 0",
+    "branchRequired": "Branch is required",
+    "roleRequired": "Role is required",
+    
+    "createSuccess": "Staff member created successfully",
+    "updateSuccess": "Staff member updated successfully",
+    "deleteSuccess": "Staff member deleted successfully",
+    "createError": "Failed to create staff member",
+    "updateError": "Failed to update staff member",
+    "deleteError": "Failed to delete staff member",
+    
+    "deleteConfirm": "Are you sure you want to delete \"{name}\"?",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "optional": "Optional",
+    "fullName": "Full Name"
+  },
+  "roles": {
+    "title": "Staff Roles",
+    "addRole": "Add Role",
+    "editRole": "Edit Role",
+    "deleteRole": "Delete Role",
+    "createNewRole": "Create New Role",
+    "noRoles": "No roles found",
+    
+    "roleName": "Role Name",
+    "branch": "Branch",
+    "staffCount": "Staff Count",
+    "actions": "Actions",
+    
+    "searchPlaceholder": "Search roles...",
+    "allBranches": "All Branches",
+    "refresh": "Refresh",
+    
+    "perPage": "per page",
+    "showingResults": "Showing {from} to {to} of {total} results",
+    "first": "First",
+    "previous": "Previous",
+    "next": "Next",
+    "last": "Last",
+    
+    "roleNameRequired": "Role name is required",
+    "roleNameMaxLength": "Role name cannot exceed 128 characters",
+    "branchRequired": "Branch is required",
+    
+    "createSuccess": "Role created successfully",
+    "updateSuccess": "Role updated successfully",
+    "deleteSuccess": "Role deleted successfully",
+    "createError": "Failed to create role",
+    "updateError": "Failed to update role",
+    "deleteError": "Failed to delete role",
+    
+    "deleteConfirm": "Are you sure you want to delete \"{name}\"?",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "optional": "Optional",
+    "allRolesOption": "All Roles"
   }
 }

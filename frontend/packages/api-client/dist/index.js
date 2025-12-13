@@ -703,6 +703,223 @@ var StudentService = class extends ApiClient {
   }
 };
 
+// src/roles.ts
+var RoleService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  // ========================================
+  // READ Operations
+  // ========================================
+  /**
+   * Get paginated list of roles with optional filters.
+   * @param params Query parameters for filtering and pagination
+   * @returns Paginated result wrapped in Result<T>
+   */
+  async getRoles(params) {
+    const queryParams = new URLSearchParams();
+    if (params?.pageNumber) queryParams.append("pageNumber", params.pageNumber.toString());
+    if (params?.pageSize) queryParams.append("pageSize", params.pageSize.toString());
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
+    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+    const query = queryParams.toString();
+    const url = query ? `/api/roles?${query}` : "/api/roles";
+    const { data } = await this.client.get(url);
+    return data;
+  }
+  /**
+   * Get a specific role by ID.
+   * @param id Role ID (Guid)
+   * @returns Single role wrapped in Result<T>
+   */
+  async getRoleById(id) {
+    const { data } = await this.client.get(`/api/roles/${id}`);
+    return data;
+  }
+  // ========================================
+  // CREATE Operation
+  // ========================================
+  /**
+   * Create a new role.
+   * @param dto Create data transfer object
+   * @returns Created role wrapped in Result<T>
+   */
+  async createRole(dto) {
+    const { data } = await this.client.post("/api/roles", dto);
+    return data;
+  }
+  // ========================================
+  // UPDATE Operation
+  // ========================================
+  /**
+   * Update an existing role.
+   * @param id Role ID to update
+   * @param dto Update data transfer object
+   * @returns Updated role wrapped in Result<T>
+   */
+  async updateRole(id, dto) {
+    const { data } = await this.client.put(`/api/roles/${id}`, dto);
+    return data;
+  }
+  // ========================================
+  // DELETE Operation
+  // ========================================
+  /**
+   * Delete a role (soft delete).
+   * @param id Role ID to delete
+   * @returns Success result
+   */
+  async deleteRole(id) {
+    const { data } = await this.client.delete(`/api/roles/${id}`);
+    return data;
+  }
+};
+
+// src/staff.ts
+var StaffService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  // ========================================
+  // READ Operations
+  // ========================================
+  /**
+   * Get paginated list of staff with optional filters.
+   * @param params Query parameters for filtering and pagination
+   * @returns Paginated result wrapped in Result<T>
+   */
+  async getStaff(params) {
+    const queryParams = new URLSearchParams();
+    if (params?.pageNumber) queryParams.append("pageNumber", params.pageNumber.toString());
+    if (params?.pageSize) queryParams.append("pageSize", params.pageSize.toString());
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
+    if (params?.roleID) queryParams.append("roleID", params.roleID);
+    if (params?.isActive !== void 0) queryParams.append("isActive", params.isActive.toString());
+    if (params?.searchTerm) queryParams.append("searchTerm", params.searchTerm);
+    const query = queryParams.toString();
+    const url = query ? `/api/staff?${query}` : "/api/staff";
+    const { data } = await this.client.get(url);
+    return data;
+  }
+  /**
+   * Get a specific staff member by ID.
+   * @param id Staff ID (Guid)
+   * @returns Single staff member wrapped in Result<T>
+   */
+  async getStaffById(id) {
+    const { data } = await this.client.get(`/api/staff/${id}`);
+    return data;
+  }
+  // ========================================
+  // CREATE Operation
+  // ========================================
+  /**
+   * Create a new staff member.
+   * @param dto Create data transfer object
+   * @returns Created staff member wrapped in Result<T>
+   */
+  async createStaff(dto) {
+    const { data } = await this.client.post("/api/staff", dto);
+    return data;
+  }
+  // ========================================
+  // UPDATE Operation
+  // ========================================
+  /**
+   * Update an existing staff member.
+   * @param id Staff ID to update
+   * @param dto Update data transfer object
+   * @returns Updated staff member wrapped in Result<T>
+   */
+  async updateStaff(id, dto) {
+    const { data } = await this.client.put(`/api/staff/${id}`, dto);
+    return data;
+  }
+  // ========================================
+  // DELETE Operation
+  // ========================================
+  /**
+   * Delete a staff member (soft delete).
+   * @param id Staff ID to delete
+   * @returns Success result
+   */
+  async deleteStaff(id) {
+    const { data } = await this.client.delete(`/api/staff/${id}`);
+    return data;
+  }
+};
+
+// src/student-daily-tracking.ts
+var StudentDailyTrackingService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  async getStudentDailyTrackings(params) {
+    const { data } = await this.client.get(
+      "/api/student-daily-tracking",
+      { params }
+    );
+    return data;
+  }
+  async getStudentDailyTrackingById(id) {
+    const { data } = await this.client.get(
+      `/api/student-daily-tracking/${id}`
+    );
+    return data;
+  }
+  async createStudentDailyTracking(dto) {
+    const { data } = await this.client.post(
+      "/api/student-daily-tracking",
+      dto
+    );
+    return data;
+  }
+  async updateStudentDailyTracking(id, dto) {
+    const { data } = await this.client.put(
+      `/api/student-daily-tracking/${id}`,
+      dto
+    );
+    return data;
+  }
+  async deleteStudentDailyTracking(id) {
+    const { data } = await this.client.delete(
+      `/api/student-daily-tracking/${id}`
+    );
+    return data;
+  }
+};
+
+// src/student-attendance.ts
+var StudentAttendanceService = class extends ApiClient {
+  constructor(config) {
+    super(config);
+  }
+  async getStudentAttendances(params) {
+    const { data } = await this.client.get("/api/StudentAttendance", { params });
+    return data;
+  }
+  async getStudentAttendanceById(id) {
+    const { data } = await this.client.get(`/api/StudentAttendance/${id}`);
+    return data;
+  }
+  async createStudentAttendance(dto) {
+    const { data } = await this.client.post("/api/StudentAttendance", dto);
+    return data;
+  }
+  async updateStudentAttendance(id, dto) {
+    const { data } = await this.client.put(`/api/StudentAttendance/${id}`, dto);
+    return data;
+  }
+  async deleteStudentAttendance(id) {
+    const { data } = await this.client.delete(`/api/StudentAttendance/${id}`);
+    return data;
+  }
+  async bulkCreateAttendance(dto) {
+    const { data } = await this.client.post("/api/StudentAttendance/bulk", dto);
+    return data;
+  }
+};
+
 // src/index.ts
 var isBrowser = (() => {
   try {
@@ -723,6 +940,10 @@ var NanoKidsApiClient = class {
     this.levels = new LevelService(config);
     this.parents = new ParentService(config);
     this.students = new StudentService(config);
+    this.roles = new RoleService(config);
+    this.staff = new StaffService(config);
+    this.studentDailyTracking = new StudentDailyTrackingService(config);
+    this.studentAttendance = new StudentAttendanceService(config);
   }
   /**
    * Update base URL for all services.
@@ -738,6 +959,10 @@ var NanoKidsApiClient = class {
     this.levels.setBaseURL(baseURL);
     this.parents.setBaseURL(baseURL);
     this.students.setBaseURL(baseURL);
+    this.roles.setBaseURL(baseURL);
+    this.staff.setBaseURL(baseURL);
+    this.studentDailyTracking.setBaseURL(baseURL);
+    this.studentAttendance.setBaseURL(baseURL);
   }
   /**
    * Update token getter for all services.
@@ -753,6 +978,10 @@ var NanoKidsApiClient = class {
     this.levels.setTokenGetter(getToken);
     this.parents.setTokenGetter(getToken);
     this.students.setTokenGetter(getToken);
+    this.roles.setTokenGetter(getToken);
+    this.staff.setTokenGetter(getToken);
+    this.studentDailyTracking.setTokenGetter(getToken);
+    this.studentAttendance.setTokenGetter(getToken);
   }
   /**
    * Update tenant ID getter for all services.
@@ -768,6 +997,10 @@ var NanoKidsApiClient = class {
     this.levels.setTenantIdGetter(getTenantId);
     this.parents.setTenantIdGetter(getTenantId);
     this.students.setTenantIdGetter(getTenantId);
+    this.roles.setTenantIdGetter(getTenantId);
+    this.staff.setTenantIdGetter(getTenantId);
+    this.studentAttendance.setTenantIdGetter(getTenantId);
+    this.studentDailyTracking.setTenantIdGetter(getTenantId);
   }
 };
 function createApiClient(config) {
@@ -859,6 +1092,10 @@ exports.LevelService = LevelService;
 exports.MasterAuthService = MasterAuthService;
 exports.NanoKidsApiClient = NanoKidsApiClient;
 exports.ParentService = ParentService;
+exports.RoleService = RoleService;
+exports.StaffService = StaffService;
+exports.StudentAttendanceService = StudentAttendanceService;
+exports.StudentDailyTrackingService = StudentDailyTrackingService;
 exports.StudentService = StudentService;
 exports.TenantAuthService = TenantAuthService;
 exports.TenantService = TenantService;

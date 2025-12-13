@@ -25,6 +25,10 @@ export { DriverService } from './drivers';
 export { LevelService } from './levels';
 export { ParentService } from './parents';
 export { StudentService } from './students';
+export { RoleService } from './roles';
+export { StaffService } from './staff';
+export { StudentDailyTrackingService } from './student-daily-tracking';
+export { StudentAttendanceService } from './student-attendance';
 export type { ClassDto, CreateClassDto, UpdateClassDto, GetClassesParams } from './classes';
 export type { BranchDto, GetBranchesParams, CreateBranchDto, UpdateBranchDto } from './branches';
 export type { BusDto, CreateBusDto, UpdateBusDto, GetBusesParams } from './buses';
@@ -32,6 +36,10 @@ export type { DriverDto, CreateDriverDto, UpdateDriverDto, GetDriversParams } fr
 export type { LevelDto, CreateLevelDto, UpdateLevelDto, GetLevelsParams } from './levels';
 export type { ParentDto, CreateParentDto, UpdateParentDto, GetParentsParams } from './parents';
 export type { StudentDto, CreateStudentDto, UpdateStudentDto, GetStudentsParams } from './students';
+export type { RoleDto, CreateRoleDto, UpdateRoleDto, GetRolesParams } from './roles';
+export type { StaffDto, CreateStaffDto, UpdateStaffDto, GetStaffParams } from './staff';
+export type { StudentDailyTrackingDto, CreateStudentDailyTrackingDto, UpdateStudentDailyTrackingDto, GetStudentDailyTrackingParams } from './student-daily-tracking';
+export type { StudentAttendanceDto, CreateStudentAttendanceDto, UpdateStudentAttendanceDto, GetStudentAttendanceParams, BulkAttendanceDto, StudentAttendanceEntry } from './student-attendance';
 
 // Export convenience factory
 import { ApiClientConfig } from './client';
@@ -45,6 +53,10 @@ import { DriverService } from './drivers';
 import { LevelService } from './levels';
 import { ParentService } from './parents';
 import { StudentService } from './students';
+import { RoleService } from './roles';
+import { StaffService } from './staff';
+import { StudentDailyTrackingService } from './student-daily-tracking';
+import { StudentAttendanceService } from './student-attendance';
 
 /**
  * Main API client factory combining all services.
@@ -60,6 +72,10 @@ export class NanoKidsApiClient {
   public levels: LevelService;
   public parents: ParentService;
   public students: StudentService;
+  public roles: RoleService;
+  public staff: StaffService;
+  public studentDailyTracking: StudentDailyTrackingService;
+  public studentAttendance: StudentAttendanceService;
 
   constructor(config: ApiClientConfig) {
     this.masterAuth = new MasterAuthService(config);
@@ -72,6 +88,10 @@ export class NanoKidsApiClient {
     this.levels = new LevelService(config);
     this.parents = new ParentService(config);
     this.students = new StudentService(config);
+    this.roles = new RoleService(config);
+    this.staff = new StaffService(config);
+    this.studentDailyTracking = new StudentDailyTrackingService(config);
+    this.studentAttendance = new StudentAttendanceService(config);
   }
 
   /**
@@ -88,6 +108,10 @@ export class NanoKidsApiClient {
     this.levels.setBaseURL(baseURL);
     this.parents.setBaseURL(baseURL);
     this.students.setBaseURL(baseURL);
+    this.roles.setBaseURL(baseURL);
+    this.staff.setBaseURL(baseURL);
+    this.studentDailyTracking.setBaseURL(baseURL);
+    this.studentAttendance.setBaseURL(baseURL);
   }
 
   /**
@@ -104,6 +128,10 @@ export class NanoKidsApiClient {
     this.levels.setTokenGetter(getToken);
     this.parents.setTokenGetter(getToken);
     this.students.setTokenGetter(getToken);
+    this.roles.setTokenGetter(getToken);
+    this.staff.setTokenGetter(getToken);
+    this.studentDailyTracking.setTokenGetter(getToken);
+    this.studentAttendance.setTokenGetter(getToken);
   }
 
   /**
@@ -120,6 +148,10 @@ export class NanoKidsApiClient {
     this.levels.setTenantIdGetter(getTenantId);
     this.parents.setTenantIdGetter(getTenantId);
     this.students.setTenantIdGetter(getTenantId);
+    this.roles.setTenantIdGetter(getTenantId);
+    this.staff.setTenantIdGetter(getTenantId);
+    this.studentAttendance.setTenantIdGetter(getTenantId);
+    this.studentDailyTracking.setTenantIdGetter(getTenantId);
   }
 }
 
