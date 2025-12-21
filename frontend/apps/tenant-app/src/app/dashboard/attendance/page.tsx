@@ -2,6 +2,8 @@
 
 import { useEffect, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations, useLocale } from 'next-intl';
+import { toast } from 'sonner';
 import type { 
   StudentAttendanceDto, 
   CreateStudentAttendanceDto, 
@@ -38,6 +40,17 @@ import { useApiClient } from '@/lib/api-client';
 type AttendanceStatus = 'Present' | 'Absent' | 'Late' | 'Excused';
 
 export default function StudentAttendancePage() {
+  // Translations
+  const t = useTranslations('attendance');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // RTL Support Helper
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const router = useRouter();
   const { selectedBranches } = useBranchContext();
   const selectedBranchId = selectedBranches.includes('__all__') ? undefined : selectedBranches[0];
@@ -48,7 +61,6 @@ export default function StudentAttendancePage() {
   const [classes, setClasses] = useState<ClassDto[]>([]);
   const [levels, setLevels] = useState<LevelDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStudentId, setFilterStudentId] = useState<string>('');
   const [filterClassId, setFilterClassId] = useState<string>('');
@@ -56,8 +68,8 @@ export default function StudentAttendancePage() {
   const [filterFromDate, setFilterFromDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [filterToDate, setFilterToDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [filterStatus, setFilterStatus] = useState<string>('');
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize] = useState(25);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [totalCount, setTotalCount] = useState(0);
 
   // Bulk attendance state
@@ -96,7 +108,7 @@ export default function StudentAttendancePage() {
     }
 
     loadData();
-  }, [router, selectedBranchId, pageNumber, searchTerm, filterStudentId, filterClassId, filterLevelId, filterFromDate, filterToDate, filterStatus]);
+  }, [router, selectedBranchId, page, searchTerm, filterStudentId, filterClassId, filterLevelId, filterFromDate, filterToDate, filterStatus]);
 
   // Auto-reload bulk students when date or filters change in bulk dialog
   useEffect(() => {
@@ -168,8 +180,8 @@ export default function StudentAttendancePage() {
     try {
       setLoading(true);
       const result = await apiClient.studentAttendance.getStudentAttendances({
-        pageNumber,
-        pageSize,
+        pageNumber: page + 1,
+        pageSize: rowsPerPage,
         branchId: selectedBranchId || undefined,
         studentId: filterStudentId || undefined,
         classId: filterClassId || undefined,
@@ -184,10 +196,10 @@ export default function StudentAttendancePage() {
         setAttendances(result.data.items);
         setTotalCount(result.data.totalCount);
       } else {
-        setError(result.error || 'Failed to load attendance records');
+        console.error('Failed to load attendance records:', result.error);
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      console.error('Failed to load attendance records:', err);
     } finally {
       setLoading(false);
     }
@@ -266,15 +278,13 @@ export default function StudentAttendancePage() {
   };
 
   const handleBulkSubmit = async () => {
-    setError('');
-
     // Filter entries to only include students marked as Absent
     const absentEntries = Array.from(bulkEntries.values()).filter(
       entry => entry.attendanceStatus === 'Absent'
     );
 
     if (absentEntries.length === 0) {
-      setError('Please mark at least one student as Absent');
+      toast.error(t('markAtLeastOneAbsent'));
       return;
     }
 
@@ -293,15 +303,16 @@ export default function StudentAttendancePage() {
         setIsBulkDialogOpen(false);
         setBulkEntries(new Map());
         loadAttendances();
+        toast.success(t('bulkAttendanceSaved'));
       } else {
         if (result.validationErrors) {
-          setError(result.validationErrors.join('\n'));
+          toast.error(result.validationErrors.join('\n'));
         } else {
-          setError(result.error || 'Failed to save attendance');
+          toast.error(result.error || t('bulkAttendanceError'));
         }
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('bulkAttendanceError'));
     }
   };
 
@@ -310,11 +321,11 @@ export default function StudentAttendancePage() {
     const errors: Record<string, string> = {};
 
     if (!formData.studentId.trim()) {
-      errors.studentId = 'Student is required';
+      errors.studentId = t('studentRequired');
     }
 
     if (!formData.date) {
-      errors.date = 'Date is required';
+      errors.date = t('dateRequired');
     }
 
     setFormErrors(errors);
@@ -323,7 +334,6 @@ export default function StudentAttendancePage() {
 
   const handleCreateSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
 
     if (!validateForm()) return;
 
@@ -337,21 +347,21 @@ export default function StudentAttendancePage() {
         setIsCreateDialogOpen(false);
         resetForm();
         loadAttendances();
+        toast.success(t('createSuccess'));
       } else {
         if (result.validationErrors) {
-          setError(result.validationErrors.join('\n'));
+          toast.error(result.validationErrors.join('\n'));
         } else {
-          setError(result.error || 'Failed to create attendance record');
+          toast.error(result.error || t('createError'));
         }
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('createError'));
     }
   };
 
   const handleEditSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
 
     if (!selectedAttendance) return;
 
@@ -373,15 +383,16 @@ export default function StudentAttendancePage() {
         setSelectedAttendance(null);
         resetForm();
         loadAttendances();
+        toast.success(t('updateSuccess'));
       } else {
         if (result.validationErrors) {
-          setError(result.validationErrors.join('\n'));
+          toast.error(result.validationErrors.join('\n'));
         } else {
-          setError(result.error || 'Failed to update attendance record');
+          toast.error(result.error || t('updateError'));
         }
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('updateError'));
     }
   };
 
@@ -395,11 +406,12 @@ export default function StudentAttendancePage() {
         setIsDeleteDialogOpen(false);
         setSelectedAttendance(null);
         loadAttendances();
+        toast.success(t('deleteSuccess'));
       } else {
-        setError(result.error || 'Failed to delete attendance record');
+        toast.error(result.error || t('deleteError'));
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('deleteError'));
     }
   };
 
@@ -408,7 +420,6 @@ export default function StudentAttendancePage() {
     setBulkFilterClass('');
     setBulkFilterLevel('');
     setBulkEntries(new Map());
-    setError('');
     setIsBulkDialogOpen(true);
   };
 
@@ -429,13 +440,11 @@ export default function StudentAttendancePage() {
       branchId: attendance.branchId
     });
     setFormErrors({});
-    setError('');
     setIsEditDialogOpen(true);
   };
 
   const openDeleteDialog = (attendance: StudentAttendanceDto) => {
     setSelectedAttendance(attendance);
-    setError('');
     setIsDeleteDialogOpen(true);
   };
 
@@ -450,7 +459,6 @@ export default function StudentAttendancePage() {
       branchId: selectedBranchId || ''
     });
     setFormErrors({});
-    setError('');
   };
 
   const getStatusBadge = (status: string) => {
@@ -460,17 +468,17 @@ export default function StudentAttendancePage() {
       Late: 'secondary',
       Excused: 'outline'
     };
-    return <Badge variant={variants[status] || 'default'}>{status}</Badge>;
+    return <Badge variant={variants[status] || 'default'}>{t(`status${status}`)}</Badge>;
   };
 
-  const totalPages = Math.ceil(totalCount / pageSize);
+  const totalPages = Math.ceil(totalCount / rowsPerPage);
 
   if (loading && attendances.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading attendance records...</p>
+          <p className="mt-4 text-gray-600">{tCommon('loading')}</p>
         </div>
       </div>
     );
@@ -480,40 +488,34 @@ export default function StudentAttendancePage() {
     <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Student Attendance</h2>
-          <p className="text-gray-600 mt-1">Track daily student attendance</p>
+          <h2 className="text-3xl font-bold text-gray-900">{t('title')}</h2>
+          <p className="text-gray-600 mt-1">{t('subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <Button onClick={openBulkDialog} className="bg-green-600 hover:bg-green-700">
             <CheckCircle className="mr-2 h-4 w-4" />
-            Bulk Attendance
+            {t('bulkAttendance')}
           </Button>
           <Button onClick={openCreateDialog} className="bg-green-600 hover:bg-green-700">
             <Plus className="mr-2 h-4 w-4" />
-            Add Record
+            {t('addRecord')}
           </Button>
         </div>
       </div>
 
-      {error && (
-        <div className="rounded-md bg-red-50 p-4 mb-4">
-          <p className="text-sm font-medium text-red-800">{error}</p>
-        </div>
-      )}
-
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
+          <CardTitle>{t('filters')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <Label htmlFor="search">Search</Label>
+              <Label htmlFor="search">{tCommon('search')}</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="search"
-                  placeholder="Search by name..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -521,7 +523,7 @@ export default function StudentAttendancePage() {
               </div>
             </div>
             <div>
-              <Label htmlFor="filterFromDate">From Date</Label>
+              <Label htmlFor="filterFromDate">{t('fromDate')}</Label>
               <Input
                 id="filterFromDate"
                 type="date"
@@ -530,7 +532,7 @@ export default function StudentAttendancePage() {
               />
             </div>
             <div>
-              <Label htmlFor="filterToDate">To Date</Label>
+              <Label htmlFor="filterToDate">{t('toDate')}</Label>
               <Input
                 id="filterToDate"
                 type="date"
@@ -539,16 +541,16 @@ export default function StudentAttendancePage() {
               />
             </div>
             <div>
-              <Label htmlFor="filterStudent">Student</Label>
+              <Label htmlFor="filterStudent">{tCommon('students')}</Label>
               <Select 
                 value={filterStudentId || '__all__'} 
                 onValueChange={(val) => setFilterStudentId(val === '__all__' ? '' : val)}
               >
                 <SelectTrigger id="filterStudent">
-                  <SelectValue placeholder="All students" />
+                  <SelectValue placeholder={t('allStudents')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__all__">All students</SelectItem>
+                  <SelectItem value="__all__">{t('allStudents')}</SelectItem>
                   {students.map((student) => (
                     <SelectItem key={student.id} value={student.id}>
                       {student.firstName} {student.lastName}
@@ -558,16 +560,16 @@ export default function StudentAttendancePage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="filterClass">Class</Label>
+              <Label htmlFor="filterClass">{t('class')}</Label>
               <Select 
                 value={filterClassId || '__all__'} 
                 onValueChange={(val) => setFilterClassId(val === '__all__' ? '' : val)}
               >
                 <SelectTrigger id="filterClass">
-                  <SelectValue placeholder="All classes" />
+                  <SelectValue placeholder={t('allClasses')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__all__">All classes</SelectItem>
+                  <SelectItem value="__all__">{t('allClasses')}</SelectItem>
                   {classes.map((cls) => (
                     <SelectItem key={cls.id} value={cls.id}>
                       {cls.name}
@@ -577,16 +579,16 @@ export default function StudentAttendancePage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="filterLevel">Level</Label>
+              <Label htmlFor="filterLevel">{t('level')}</Label>
               <Select 
                 value={filterLevelId || '__all__'} 
                 onValueChange={(val) => setFilterLevelId(val === '__all__' ? '' : val)}
               >
                 <SelectTrigger id="filterLevel">
-                  <SelectValue placeholder="All levels" />
+                  <SelectValue placeholder={t('allLevels')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__all__">All levels</SelectItem>
+                  <SelectItem value="__all__">{t('allLevels')}</SelectItem>
                   {levels.map((level) => (
                     <SelectItem key={level.id} value={level.id}>
                       {level.name}
@@ -596,20 +598,20 @@ export default function StudentAttendancePage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="filterStatus">Status</Label>
+              <Label htmlFor="filterStatus">{tCommon('status')}</Label>
               <Select 
                 value={filterStatus || '__all__'} 
                 onValueChange={(val) => setFilterStatus(val === '__all__' ? '' : val)}
               >
                 <SelectTrigger id="filterStatus">
-                  <SelectValue placeholder="All statuses" />
+                  <SelectValue placeholder={t('allStatuses')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__all__">All statuses</SelectItem>
-                  <SelectItem value="Present">Present</SelectItem>
-                  <SelectItem value="Absent">Absent</SelectItem>
-                  <SelectItem value="Late">Late</SelectItem>
-                  <SelectItem value="Excused">Excused</SelectItem>
+                  <SelectItem value="__all__">{t('allStatuses')}</SelectItem>
+                  <SelectItem value="Present">{t('statusPresent')}</SelectItem>
+                  <SelectItem value="Absent">{t('statusAbsent')}</SelectItem>
+                  <SelectItem value="Late">{t('statusLate')}</SelectItem>
+                  <SelectItem value="Excused">{t('statusExcused')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -623,21 +625,21 @@ export default function StudentAttendancePage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Class/Level</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Check In</TableHead>
-                  <TableHead>Check Out</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('student')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('classLevel')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('date')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('checkIn')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('checkOut')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{tCommon('status')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('reason')}</TableHead>
+                  <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {attendances.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-                      No attendance records found
+                      {t('noRecords')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -685,22 +687,26 @@ export default function StudentAttendancePage() {
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
           <p className="text-sm text-gray-700">
-            Showing {(pageNumber - 1) * pageSize + 1} to {Math.min(pageNumber * pageSize, totalCount)} of {totalCount} records
+            {t('showingResults', {
+              from: page * rowsPerPage + 1,
+              to: Math.min((page + 1) * rowsPerPage, totalCount),
+              total: totalCount
+            })}
           </p>
           <div className="flex gap-2">
             <Button
               variant="outline"
-              onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-              disabled={pageNumber === 1}
+              onClick={() => setPage(p => Math.max(0, p - 1))}
+              disabled={page === 0}
             >
-              Previous
+              {t('previous')}
             </Button>
             <Button
               variant="outline"
-              onClick={() => setPageNumber(p => Math.min(totalPages, p + 1))}
-              disabled={pageNumber === totalPages}
+              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+              disabled={page === totalPages - 1}
             >
-              Next
+              {t('next')}
             </Button>
           </div>
         </div>
@@ -710,18 +716,12 @@ export default function StudentAttendancePage() {
       <Dialog open={isBulkDialogOpen} onOpenChange={setIsBulkDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Bulk Attendance</DialogTitle>
+            <DialogTitle>{t('bulkAttendance')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            {error && (
-              <div className="rounded-md bg-red-50 p-3">
-                <p className="text-sm text-red-800">{error}</p>
-              </div>
-            )}
-            
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="bulkDate">Date</Label>
+                <Label htmlFor="bulkDate">{t('date')}</Label>
                 <Input
                   id="bulkDate"
                   type="date"
@@ -730,13 +730,13 @@ export default function StudentAttendancePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="bulkClass">Filter by Class</Label>
+                <Label htmlFor="bulkClass">{t('filterByClass')}</Label>
                 <Select value={bulkFilterClass || '__all__'} onValueChange={(val) => setBulkFilterClass(val === '__all__' ? '' : val)}>
                   <SelectTrigger id="bulkClass">
-                    <SelectValue placeholder="All classes" />
+                    <SelectValue placeholder={t('allClasses')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__all__">All classes</SelectItem>
+                    <SelectItem value="__all__">{t('allClasses')}</SelectItem>
                     {classes.map((cls) => (
                       <SelectItem key={cls.id} value={cls.id}>
                         {cls.name}
@@ -746,13 +746,13 @@ export default function StudentAttendancePage() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="bulkLevel">Filter by Level</Label>
+                <Label htmlFor="bulkLevel">{t('filterByLevel')}</Label>
                 <Select value={bulkFilterLevel || '__all__'} onValueChange={(val) => setBulkFilterLevel(val === '__all__' ? '' : val)}>
                   <SelectTrigger id="bulkLevel">
-                    <SelectValue placeholder="All levels" />
+                    <SelectValue placeholder={t('allLevels')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__all__">All levels</SelectItem>
+                    <SelectItem value="__all__">{t('allLevels')}</SelectItem>
                     {levels.map((level) => (
                       <SelectItem key={level.id} value={level.id}>
                         {level.name}
@@ -765,12 +765,12 @@ export default function StudentAttendancePage() {
 
             <Button onClick={loadBulkStudents} className="w-full">
               <Users className="mr-2 h-4 w-4" />
-              Load Students
+              {t('loadStudents')}
             </Button>
 
             {bulkStudents.length > 0 && (
               <div className="border rounded-lg p-4 max-h-96 overflow-y-auto">
-                <h4 className="font-semibold mb-3">Students ({bulkStudents.length})</h4>
+                <h4 className="font-semibold mb-3">{t('studentsCount', { count: bulkStudents.length })}</h4>
                 <div className="space-y-2">
                   {bulkStudents.map((student) => {
                     const entry = bulkEntries.get(student.id);
@@ -796,7 +796,7 @@ export default function StudentAttendancePage() {
                         </label>
                         {entry.attendanceStatus === 'Absent' && (
                           <Input
-                            placeholder="Reason for absence..."
+                            placeholder={t('reasonPlaceholder')}
                             value={entry.reason || ''}
                             onChange={(e) => updateBulkEntry(student.id, { reason: e.target.value })}
                             className="w-64"
@@ -810,12 +810,12 @@ export default function StudentAttendancePage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsBulkDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setIsBulkDialogOpen(false)}>{tCommon('cancel')}</Button>
             <Button 
               onClick={handleBulkSubmit} 
               disabled={Array.from(bulkEntries.values()).filter(e => e.attendanceStatus === 'Absent').length === 0}
             >
-              Save Absent Students ({Array.from(bulkEntries.values()).filter(e => e.attendanceStatus === 'Absent').length})
+              {t('saveAbsentStudents', { count: Array.from(bulkEntries.values()).filter(e => e.attendanceStatus === 'Absent').length })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -825,24 +825,18 @@ export default function StudentAttendancePage() {
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Attendance Record</DialogTitle>
+            <DialogTitle>{t('addRecord')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateSubmit}>
             <div className="grid gap-4 py-4">
-              {error && (
-                <div className="rounded-md bg-red-50 p-3">
-                  <p className="text-sm text-red-800">{error}</p>
-                </div>
-              )}
-              
               <div className="grid gap-2">
-                <Label htmlFor="create-student">Student *</Label>
+                <Label htmlFor="create-student">{t('student')} *</Label>
                 <Select
                   value={formData.studentId}
                   onValueChange={(val) => setFormData({...formData, studentId: val})}
                 >
                   <SelectTrigger id="create-student">
-                    <SelectValue placeholder="Select student" />
+                    <SelectValue placeholder={t('selectStudent')} />
                   </SelectTrigger>
                   <SelectContent>
                     {students.map((student) => (
@@ -856,7 +850,7 @@ export default function StudentAttendancePage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-date">Date *</Label>
+                <Label htmlFor="create-date">{t('date')} *</Label>
                 <Input
                   id="create-date"
                   type="date"
@@ -867,7 +861,7 @@ export default function StudentAttendancePage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-status">Status *</Label>
+                <Label htmlFor="create-status">{tCommon('status')} *</Label>
                 <Select
                   value={formData.attendanceStatus}
                   onValueChange={(val) => setFormData({...formData, attendanceStatus: val as AttendanceStatus})}
@@ -876,17 +870,17 @@ export default function StudentAttendancePage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Present">Present</SelectItem>
-                    <SelectItem value="Absent">Absent</SelectItem>
-                    <SelectItem value="Late">Late</SelectItem>
-                    <SelectItem value="Excused">Excused</SelectItem>
+                    <SelectItem value="Present">{t('statusPresent')}</SelectItem>
+                    <SelectItem value="Absent">{t('statusAbsent')}</SelectItem>
+                    <SelectItem value="Late">{t('statusLate')}</SelectItem>
+                    <SelectItem value="Excused">{t('statusExcused')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="create-checkin">Check In</Label>
+                  <Label htmlFor="create-checkin">{t('checkIn')}</Label>
                   <Input
                     id="create-checkin"
                     type="time"
@@ -895,7 +889,7 @@ export default function StudentAttendancePage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="create-checkout">Check Out</Label>
+                  <Label htmlFor="create-checkout">{t('checkOut')}</Label>
                   <Input
                     id="create-checkout"
                     type="time"
@@ -906,10 +900,10 @@ export default function StudentAttendancePage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="create-reason">Reason</Label>
+                <Label htmlFor="create-reason">{t('reason')}</Label>
                 <Input
                   id="create-reason"
-                  placeholder="Optional reason for absence/lateness"
+                  placeholder={t('reasonPlaceholder')}
                   value={formData.reason || ''}
                   onChange={(e) => setFormData({...formData, reason: e.target.value || null})}
                 />
@@ -917,9 +911,9 @@ export default function StudentAttendancePage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                Cancel
+                {tCommon('cancel')}
               </Button>
-              <Button type="submit">Create</Button>
+              <Button type="submit">{tCommon('create')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -929,18 +923,12 @@ export default function StudentAttendancePage() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Attendance Record</DialogTitle>
+            <DialogTitle>{t('editRecord')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit}>
             <div className="grid gap-4 py-4">
-              {error && (
-                <div className="rounded-md bg-red-50 p-3">
-                  <p className="text-sm text-red-800">{error}</p>
-                </div>
-              )}
-              
               <div className="grid gap-2">
-                <Label htmlFor="edit-status">Status *</Label>
+                <Label htmlFor="edit-status">{tCommon('status')} *</Label>
                 <Select
                   value={formData.attendanceStatus}
                   onValueChange={(val) => setFormData({...formData, attendanceStatus: val as AttendanceStatus})}
@@ -949,17 +937,17 @@ export default function StudentAttendancePage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Present">Present</SelectItem>
-                    <SelectItem value="Absent">Absent</SelectItem>
-                    <SelectItem value="Late">Late</SelectItem>
-                    <SelectItem value="Excused">Excused</SelectItem>
+                    <SelectItem value="Present">{t('statusPresent')}</SelectItem>
+                    <SelectItem value="Absent">{t('statusAbsent')}</SelectItem>
+                    <SelectItem value="Late">{t('statusLate')}</SelectItem>
+                    <SelectItem value="Excused">{t('statusExcused')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="edit-checkin">Check In</Label>
+                  <Label htmlFor="edit-checkin">{t('checkIn')}</Label>
                   <Input
                     id="edit-checkin"
                     type="time"
@@ -968,7 +956,7 @@ export default function StudentAttendancePage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="edit-checkout">Check Out</Label>
+                  <Label htmlFor="edit-checkout">{t('checkOut')}</Label>
                   <Input
                     id="edit-checkout"
                     type="time"
@@ -979,10 +967,10 @@ export default function StudentAttendancePage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="edit-reason">Reason</Label>
+                <Label htmlFor="edit-reason">{t('reason')}</Label>
                 <Input
                   id="edit-reason"
-                  placeholder="Optional reason for absence/lateness"
+                  placeholder={t('reasonPlaceholder')}
                   value={formData.reason || ''}
                   onChange={(e) => setFormData({...formData, reason: e.target.value || null})}
                 />
@@ -990,9 +978,9 @@ export default function StudentAttendancePage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
+                {tCommon('cancel')}
               </Button>
-              <Button type="submit">Update</Button>
+              <Button type="submit">{tCommon('save')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1002,17 +990,18 @@ export default function StudentAttendancePage() {
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteConfirmTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will delete the attendance record for {selectedAttendance?.studentName} on{' '}
-              {selectedAttendance && new Date(selectedAttendance.date).toLocaleDateString()}.
-              This action cannot be undone.
+              {selectedAttendance && t('deleteConfirm', { 
+                studentName: selectedAttendance.studentName,
+                date: new Date(selectedAttendance.date).toLocaleDateString()
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
+              {tCommon('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Bus as BusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,14 @@ interface BusFormData {
 export default function BusesPage() {
   const t = useTranslations('buses');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const apiClient = useApiClient();
   const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
   const router = useRouter();
@@ -329,10 +337,10 @@ export default function BusesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('busName')}</TableHead>
-                <TableHead>{t('driver')}</TableHead>
-                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
-                <TableHead className="text-right">{tCommon('actions')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('busName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('driver')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

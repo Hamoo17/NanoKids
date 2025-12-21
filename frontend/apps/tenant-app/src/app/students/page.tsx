@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, GraduationCap, Check, ChevronsUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,13 @@ export default function StudentsPage() {
   // Translations
   const t = useTranslations('students');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
   
   // API Client
   const apiClient = useApiClient();
@@ -564,15 +571,15 @@ export default function StudentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('firstName')}</TableHead>
-                <TableHead>{t('lastName')}</TableHead>
-                <TableHead>{t('dateOfBirth')}</TableHead>
-                <TableHead>{t('gender')}</TableHead>
-                <TableHead>{t('parent')}</TableHead>
-                <TableHead>{t('class')}</TableHead>
-                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
-                <TableHead>{t('isActive')}</TableHead>
-                <TableHead className="text-right">{t('actions')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('firstName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('lastName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('dateOfBirth')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('gender')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('parent')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('class')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass()}>{t('isActive')}</TableHead>
+                <TableHead className={getTableHeadClass('text-right')}>{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

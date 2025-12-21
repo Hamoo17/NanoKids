@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,14 @@ interface DriverFormData {
 export default function DriversPage() {
   const t = useTranslations('drivers');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const apiClient = useApiClient();
   const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
   const router = useRouter();
@@ -352,12 +360,12 @@ export default function DriversPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('driverName')}</TableHead>
-                <TableHead>{t('phone')}</TableHead>
-                <TableHead>{t('idNumber')}</TableHead>
-                <TableHead>{t('assignedBuses')}</TableHead>
-                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
-                <TableHead className="text-right">{tCommon('actions')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('driverName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('phone')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('idNumber')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('assignedBuses')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

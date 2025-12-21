@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations, useLocale } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Briefcase } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,17 @@ interface FormErrors {
 }
 
 export default function RolesPage() {
+  // Translations
+  const t = useTranslations('roles');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // RTL Support Helper
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const router = useRouter();
   const { isAllBranchesSelected, selectedBranches, hasMultipleBranches } = useBranchContext();
   const apiClient = useApiClient();
@@ -119,13 +131,13 @@ export default function RolesPage() {
     const errors: FormErrors = {};
 
     if (!formData.roleName.trim()) {
-      errors.roleName = 'Role name is required';
+      errors.roleName = t('roleNameRequired');
     } else if (formData.roleName.length > 128) {
-      errors.roleName = 'Name cannot exceed 128 characters';
+      errors.roleName = t('roleNameMaxLength');
     }
 
     if (!editingRole && !formData.branchId) {
-      errors.branchId = 'Branch is required';
+      errors.branchId = t('branchRequired');
     }
 
     setFormErrors(errors);
@@ -148,9 +160,9 @@ export default function RolesPage() {
         if (result.success) {
           await loadRoles();
           handleCloseDialog();
-          toast.success('Role updated successfully');
+          toast.success(t('updateSuccess'));
         } else {
-          toast.error(result.error || 'Failed to update role');
+          toast.error(result.error || t('updateError'));
         }
       } else {
         const createData: CreateRoleDto = {
@@ -163,14 +175,14 @@ export default function RolesPage() {
         if (result.success) {
           await loadRoles();
           handleCloseDialog();
-          toast.success('Role created successfully');
+          toast.success(t('createSuccess'));
         } else {
-          toast.error(result.error || 'Failed to create role');
+          toast.error(result.error || t('createError'));
         }
       }
     } catch (error: any) {
       console.error('Failed to save role:', error);
-      toast.error(error?.error || 'An error occurred');
+      toast.error(error?.error || t('createError'));
     } finally {
       setSubmitting(false);
     }
@@ -189,13 +201,13 @@ export default function RolesPage() {
 
       if (result.success) {
         await loadRoles();
-        toast.success('Role deleted successfully');
+        toast.success(t('deleteSuccess'));
       } else {
-        toast.error(result.error || 'Failed to delete role');
+        toast.error(result.error || t('deleteError'));
       }
     } catch (error: any) {
       console.error('Failed to delete role:', error);
-      toast.error(error?.error || 'An error occurred');
+      toast.error(error?.error || t('deleteError'));
     } finally {
       setDeleteDialogOpen(false);
       setRoleToDelete(null);
@@ -207,11 +219,11 @@ export default function RolesPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Briefcase className="h-8 w-8 text-green-600" />
-          <h1 className="text-3xl font-bold text-gray-900">Roles</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{t('title')}</h1>
         </div>
         <Button onClick={() => handleOpenDialog()}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Role
+          {t('addRole')}
         </Button>
       </div>
 
@@ -222,7 +234,7 @@ export default function RolesPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search roles..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -236,7 +248,7 @@ export default function RolesPage() {
                   value={filterBranchId}
                   onChange={(value) => setFilterBranchId(value)}
                   filterBySelected={true}
-                  placeholder="All Branches"
+                  placeholder={t('allBranches')}
                 />
               </div>
             )}
@@ -255,23 +267,23 @@ export default function RolesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Role Name</TableHead>
-                {hasMultipleBranches && <TableHead>Branch</TableHead>}
-                <TableHead>Staff Count</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('roleName')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass()}>{t('staffCount')}</TableHead>
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 4 : 3} className="text-center py-8">
-                    Loading...
+                    {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : roles.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 4 : 3} className="text-center py-8 text-gray-500">
-                    No roles found
+                    {t('noRoles')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -299,7 +311,11 @@ export default function RolesPage() {
           {!loading && roles.length > 0 && (
             <div className="flex items-center justify-between px-6 py-4 border-t">
               <div className="text-sm text-gray-500">
-                Showing {page * rowsPerPage + 1} to {Math.min((page + 1) * rowsPerPage, totalCount)} of {totalCount} results
+                {t('showingResults', {
+                  from: page * rowsPerPage + 1,
+                  to: Math.min((page + 1) * rowsPerPage, totalCount),
+                  total: totalCount
+                })}
               </div>
               <div className="flex items-center gap-2">
                 <Select value={String(rowsPerPage)} onValueChange={(value) => { setRowsPerPage(parseInt(value)); setPage(0); }}>
@@ -307,17 +323,17 @@ export default function RolesPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="5">5 per page</SelectItem>
-                    <SelectItem value="10">10 per page</SelectItem>
-                    <SelectItem value="25">25 per page</SelectItem>
-                    <SelectItem value="50">50 per page</SelectItem>
+                    <SelectItem value="5">5 {t('perPage')}</SelectItem>
+                    <SelectItem value="10">10 {t('perPage')}</SelectItem>
+                    <SelectItem value="25">25 {t('perPage')}</SelectItem>
+                    <SelectItem value="50">50 {t('perPage')}</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex gap-1">
-                  <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>First</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>Previous</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>Next</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>Last</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>{t('first')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>{t('previous')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>{t('next')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>{t('last')}</Button>
                 </div>
               </div>
             </div>
@@ -328,12 +344,12 @@ export default function RolesPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingRole ? 'Edit Role' : 'Create New Role'}</DialogTitle>
+            <DialogTitle>{editingRole ? t('editRole') : t('createNewRole')}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="roleName">Role Name *</Label>
+              <Label htmlFor="roleName">{t('roleName')} *</Label>
               <Input
                 id="roleName"
                 value={formData.roleName}
@@ -345,7 +361,7 @@ export default function RolesPage() {
 
             {!editingRole && (
               <div className="grid gap-2">
-                <Label htmlFor="branchId">Branch *</Label>
+                <Label htmlFor="branchId">{t('branch')} *</Label>
                 <BranchSelector
                   value={formData.branchId}
                   onChange={(value) => setFormData({ ...formData, branchId: value })}
@@ -358,9 +374,9 @@ export default function RolesPage() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>Cancel</Button>
+            <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>{tCommon('cancel')}</Button>
             <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting ? 'Saving...' : (editingRole ? 'Save' : 'Create')}
+              {submitting ? t('saving') : (editingRole ? tCommon('save') : tCommon('create'))}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -370,24 +386,24 @@ export default function RolesPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Role</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteRole')}</AlertDialogTitle>
             <AlertDialogDescription>
               {roleToDelete && (
                 <>
-                  Are you sure you want to delete <span className="font-semibold">{roleToDelete.roleName}</span>?
+                  {t('deleteConfirm', { name: roleToDelete.roleName })}
                   <br />
-                  This action cannot be undone and will affect {roleToDelete.staffCount} staff member(s).
+                  {t('deleteWarning', { count: roleToDelete.staffCount })}
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-red-600 hover:bg-red-700"
             >
-              Delete
+              {tCommon('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Layers } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,14 @@ interface LevelFormData {
 export default function LevelsPage() {
   const t = useTranslations('levels');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const apiClient = useApiClient();
   const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
   const router = useRouter();
@@ -66,7 +74,7 @@ export default function LevelsPage() {
         pageNumber: page + 1,
         pageSize: rowsPerPage,
         searchTerm: searchTerm || undefined,
-        branchId: filterBranchId || undefined,
+        branchId: (filterBranchId && filterBranchId !== '__all__') ? filterBranchId : undefined,
       });
 
       if (result.success && result.data) {
@@ -308,11 +316,11 @@ export default function LevelsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('name')}</TableHead>
-                <TableHead>{t('classes')}</TableHead>
-                <TableHead>{t('students')}</TableHead>
-                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
-                <TableHead className="text-right">{tCommon('actions')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('name')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('classes')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('students')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

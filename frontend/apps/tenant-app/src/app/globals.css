@@ -116,3 +116,8 @@ html[dir="ltr"] {
 html[dir="rtl"] .rotate-180-rtl {
   transform: rotate(180deg);
 }
+
+/* Table header text alignment for Arabic */
+.text-align-last-right {
+  text-align-last: right;
+}

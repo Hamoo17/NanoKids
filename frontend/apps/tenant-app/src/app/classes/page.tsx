@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, School } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -35,6 +38,9 @@ interface ClassFormData {
 }
 
 export default function ClassesPage() {
+  const t = useTranslations('classes');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
   const router = useRouter();
   const apiClient = useApiClient();
   const { hasMultipleBranches, selectedBranches, isAllBranchesSelected } = useBranchContext();
@@ -48,6 +54,12 @@ export default function ClassesPage() {
   const [filterBranchId, setFilterBranchId] = useState<string>('__all__');
   const [levels, setLevels] = useState<LevelDto[]>([]);
   const [branches, setBranches] = useState<BranchDto[]>([]);
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
   
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -64,6 +76,10 @@ export default function ClassesPage() {
   });
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof ClassFormData, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  
+  // Delete dialog state
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [classToDelete, setClassToDelete] = useState<ClassDto | null>(null);
 
   const loadClasses = async () => {
     try {
@@ -149,12 +165,12 @@ export default function ClassesPage() {
     }
   }, [formData.branchId]);
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = (newPage: number) => {
     setPage(newPage);
   };
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+  const handleChangeRowsPerPage = (newRowsPerPage: number) => {
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
   };
 
@@ -204,23 +220,23 @@ export default function ClassesPage() {
     const errors: Partial<Record<keyof ClassFormData, string>> = {};
 
     if (!formData.name.trim()) {
-      errors.name = 'Class name is required';
+      errors.name = t('nameRequired');
     } else if (formData.name.length > 128) {
-      errors.name = 'Class name cannot exceed 128 characters';
+      errors.name = t('nameMaxLength');
     }
 
     if (formData.description && formData.description.length > 512) {
-      errors.description = 'Description cannot exceed 512 characters';
+      errors.description = t('descriptionMaxLength');
     }
 
     if (formData.capacity < 1) {
-      errors.capacity = 'Capacity must be at least 1';
+      errors.capacity = t('capacityMin');
     } else if (formData.capacity > 100) {
-      errors.capacity = 'Capacity cannot exceed 100';
+      errors.capacity = t('capacityMax');
     }
 
     if (!formData.branchId) {
-      errors.branchId = 'Branch is required';
+      errors.branchId = t('branchRequired');
     }
 
     setFormErrors(errors);
@@ -249,8 +265,9 @@ export default function ClassesPage() {
         if (result.success) {
           await loadClasses();
           handleCloseDialog();
+          toast.success(t('updateSuccess'));
         } else {
-          alert(result.error || 'Failed to update class');
+          toast.error(result.error || t('updateError'));
         }
       } else {
         const createData: CreateClassDto = {
@@ -269,38 +286,51 @@ export default function ClassesPage() {
         if (result.success) {
           await loadClasses();
           handleCloseDialog();
+          toast.success(t('createSuccess'));
         } else {
           if (result.validationErrors) {
-            alert(result.validationErrors.join('\n'));
+            toast.error(result.validationErrors.join('\n'));
           } else {
-            alert(result.error || 'Failed to create class');
+            toast.error(result.error || t('createError'));
           }
         }
       }
     } catch (error: any) {
       console.error('Failed to save class:', error);
-      alert(error?.error || 'An error occurred while saving the class');
+      toast.error(error?.error || t(editingClass ? 'updateError' : 'createError'));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = async (classItem: ClassDto) => {
-    if (!confirm(`Are you sure you want to delete the class "${classItem.name}"?`)) {
+  const handleDeleteClick = (classItem: ClassDto) => {
+    if (classItem.studentCount > 0) {
+      toast.error(t('deleteErrorStudents'));
       return;
     }
+    
+    setClassToDelete(classItem);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!classToDelete) return;
 
     try {
-      const result = await apiClient.classes.deleteClass(classItem.id);
+      const result = await apiClient.classes.deleteClass(classToDelete.id);
       
       if (result.success) {
         await loadClasses();
+        toast.success(t('deleteSuccess'));
       } else {
-        alert(result.error || 'Failed to delete class');
+        toast.error(result.error || t('deleteError'));
       }
     } catch (error: any) {
       console.error('Failed to delete class:', error);
-      alert(error?.error || 'An error occurred while deleting the class');
+      toast.error(error?.error || t('deleteError'));
+    } finally {
+      setDeleteDialogOpen(false);
+      setClassToDelete(null);
     }
   };
 
@@ -310,11 +340,11 @@ export default function ClassesPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <School className="h-8 w-8 text-green-600" />
-          <h1 className="text-3xl font-bold text-gray-900">Classes</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{t('title')}</h1>
         </div>
         <Button onClick={() => handleOpenDialog()}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Class
+          {t('addClass')}
         </Button>
       </div>
 
@@ -326,7 +356,7 @@ export default function ClassesPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search classes..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -339,7 +369,7 @@ export default function ClassesPage() {
                   value={filterBranchId}
                   onChange={(value) => setFilterBranchId(value)}
                   allowAll={true}
-                  placeholder="All Branches"
+                  placeholder={t('allBranches')}
                   filterBySelected={true}
                 />
               </div>
@@ -347,12 +377,12 @@ export default function ClassesPage() {
             <div>
               <Select value={filterActive === '' ? 'all' : String(filterActive)} onValueChange={(value) => setFilterActive(value === 'all' ? '' : value === 'true')}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder={t('status')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="true">Active</SelectItem>
-                  <SelectItem value="false">Inactive</SelectItem>
+                  <SelectItem value="all">{t('allStatuses')}</SelectItem>
+                  <SelectItem value="true">{tCommon('active')}</SelectItem>
+                  <SelectItem value="false">{tCommon('inactive')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -371,27 +401,27 @@ export default function ClassesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Age Group</TableHead>
-                <TableHead className="text-center">Capacity</TableHead>
-                <TableHead className="text-center">Students</TableHead>
-                <TableHead>Teacher</TableHead>
-                {hasMultipleBranches && <TableHead>Branch</TableHead>}
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('name')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('ageGroup')}</TableHead>
+                <TableHead className={getTableHeadClass('text-center')}>{t('capacity')}</TableHead>
+                <TableHead className={getTableHeadClass('text-center')}>{t('students')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('teacher')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass('text-center')}>{t('status')}</TableHead>
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 8 : 7} className="text-center py-8">
-                    Loading...
+                    {tCommon('loading')}
                   </TableCell>
                 </TableRow>
               ) : classes.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 8 : 7} className="text-center py-8 text-gray-500">
-                    No classes found
+                    {t('noClasses')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -418,7 +448,7 @@ export default function ClassesPage() {
                     {hasMultipleBranches && <TableCell>{classItem.branchName}</TableCell>}
                     <TableCell className="text-center">
                       <Badge variant={classItem.isActive ? 'default' : 'secondary'}>
-                        {classItem.isActive ? 'Active' : 'Inactive'}
+                        {classItem.isActive ? tCommon('active') : tCommon('inactive')}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
@@ -426,7 +456,7 @@ export default function ClassesPage() {
                         <Button variant="ghost" size="sm" onClick={() => handleOpenDialog(classItem)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(classItem)}>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteClick(classItem)}>
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </Button>
                       </div>
@@ -440,32 +470,36 @@ export default function ClassesPage() {
           {/* Pagination */}
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-gray-500">
-              Showing {page * rowsPerPage + 1} to {Math.min((page + 1) * rowsPerPage, totalCount)} of {totalCount} results
+              {t('showingResults', {
+                from: page * rowsPerPage + 1,
+                to: Math.min((page + 1) * rowsPerPage, totalCount),
+                total: totalCount
+              })}
             </div>
             <div className="flex items-center gap-2">
               <Select value={String(rowsPerPage)} onValueChange={(value) => { setRowsPerPage(parseInt(value)); setPage(0); }}>
-                <SelectTrigger className="w-[100px]">
+                <SelectTrigger className="w-[120px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="5">5 per page</SelectItem>
-                  <SelectItem value="10">10 per page</SelectItem>
-                  <SelectItem value="25">25 per page</SelectItem>
-                  <SelectItem value="50">50 per page</SelectItem>
+                  <SelectItem value="5">5 {t('perPage')}</SelectItem>
+                  <SelectItem value="10">10 {t('perPage')}</SelectItem>
+                  <SelectItem value="25">25 {t('perPage')}</SelectItem>
+                  <SelectItem value="50">50 {t('perPage')}</SelectItem>
                 </SelectContent>
               </Select>
               <div className="flex gap-1">
                 <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>
-                  First
+                  {t('first')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>
-                  Previous
+                  {t('previous')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>
-                  Next
+                  {t('next')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>
-                  Last
+                  {t('last')}
                 </Button>
               </div>
             </div>
@@ -477,12 +511,12 @@ export default function ClassesPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>{editingClass ? 'Edit Class' : 'Create New Class'}</DialogTitle>
+            <DialogTitle>{editingClass ? t('editClass') : t('createNewClass')}</DialogTitle>
           </DialogHeader>
           
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Class Name *</Label>
+              <Label htmlFor="name">{t('className')} *</Label>
               <Input
                 id="name"
                 value={formData.name}
@@ -493,7 +527,7 @@ export default function ClassesPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t('description')}</Label>
               <Input
                 id="description"
                 value={formData.description}
@@ -505,7 +539,7 @@ export default function ClassesPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="ageGroup">Age Group *</Label>
+                <Label htmlFor="ageGroup">{t('ageGroup')} *</Label>
                 <Select value={formData.ageGroup} onValueChange={(value) => setFormData({ ...formData, ageGroup: value as any })}>
                   <SelectTrigger className={formErrors.ageGroup ? 'border-red-500' : ''}>
                     <SelectValue />
@@ -522,7 +556,7 @@ export default function ClassesPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="capacity">Capacity *</Label>
+                <Label htmlFor="capacity">{t('capacity')} *</Label>
                 <Input
                   id="capacity"
                   type="number"
@@ -538,7 +572,7 @@ export default function ClassesPage() {
 
             {!editingClass && (
               <div className="grid gap-2">
-                <Label htmlFor="branchId">Branch *</Label>
+              <Label htmlFor="branchId">{t('branch')} *</Label>
                 {!hasMultipleBranches ? (
                   <Input
                     id="branchId"
@@ -583,24 +617,24 @@ export default function ClassesPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="teacherId">Teacher ID</Label>
+              <Label htmlFor="teacherId">{t('teacher')} ({t('optional')})</Label>
               <Input
                 id="teacherId"
                 value={formData.teacherId}
                 onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
               />
-              <p className="text-sm text-gray-500">Optional - Assign a teacher to this class</p>
+              <p className="text-sm text-gray-500">{t('assignTeacher')}</p>
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="isActive">Status</Label>
+              <Label htmlFor="isActive">{t('status')}</Label>
               <Select value={String(formData.isActive)} onValueChange={(value) => setFormData({ ...formData, isActive: value === 'true' })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="true">Active</SelectItem>
-                  <SelectItem value="false">Inactive</SelectItem>
+                  <SelectItem value="true">{tCommon('active')}</SelectItem>
+                  <SelectItem value="false">{tCommon('inactive')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -608,14 +642,35 @@ export default function ClassesPage() {
 
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting ? 'Saving...' : editingClass ? 'Update' : 'Create'}
+              {submitting ? t('saving') : editingClass ? tCommon('save') : tCommon('create')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deleteClass')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {classToDelete && t('deleteConfirm', { name: classToDelete.name })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete} 
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {t('delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

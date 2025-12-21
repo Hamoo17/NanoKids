@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Users, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -46,6 +46,13 @@ export default function ParentsPage() {
   // Translations
   const t = useTranslations('parents');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function to add text alignment for Arabic
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
   
   // API Client
   const apiClient = useApiClient();
@@ -577,12 +584,12 @@ export default function ParentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('fatherName')}</TableHead>
-                <TableHead>{t('fatherPhone')}</TableHead>
-                <TableHead>{t('fatherEmail')}</TableHead>
-                <TableHead>{t('parentStatus')}</TableHead>
-                {hasMultipleBranches && <TableHead>{t('branch')}</TableHead>}
-                <TableHead className="text-right">{t('actions')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('fatherName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('fatherPhone')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('fatherEmail')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('parentStatus')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass('text-right')}>{t('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations, useLocale } from 'next-intl';
 import { Plus, Search, RefreshCw, Pencil, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,15 @@ interface FormErrors {
 }
 
 export default function StaffPage() {
+  const t = useTranslations('staff');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const router = useRouter();
   const { isAllBranchesSelected, selectedBranches, hasMultipleBranches } = useBranchContext();
   const apiClient = useApiClient();
@@ -186,19 +196,19 @@ export default function StaffPage() {
     const errors: FormErrors = {};
 
     if (!formData.firstName.trim()) {
-      errors.firstName = 'First name is required';
+      errors.firstName = t('firstNameRequired');
     }
 
     if (!formData.lastName.trim()) {
-      errors.lastName = 'Last name is required';
+      errors.lastName = t('lastNameRequired');
     }
 
     if (formData.baseSalary < 0) {
-      errors.baseSalary = 'Salary must be >= 0';
+      errors.baseSalary = t('salaryMin');
     }
 
     if (!editingStaff && !formData.branchId) {
-      errors.branchId = 'Branch is required';
+      errors.branchId = t('branchRequired');
     }
 
     setFormErrors(errors);
@@ -235,9 +245,9 @@ export default function StaffPage() {
         if (result.success) {
           await loadStaff();
           handleCloseDialog();
-          toast.success('Staff updated successfully');
+          toast.success(t('updateSuccess'));
         } else {
-          toast.error(result.error || 'Failed to update staff');
+          toast.error(result.error || t('updateError'));
         }
       } else {
         const createData: CreateStaffDto = {
@@ -264,14 +274,14 @@ export default function StaffPage() {
         if (result.success) {
           await loadStaff();
           handleCloseDialog();
-          toast.success('Staff created successfully');
+          toast.success(t('createSuccess'));
         } else {
-          toast.error(result.error || 'Failed to create staff');
+          toast.error(result.error || t('createError'));
         }
       }
     } catch (error: any) {
       console.error('Failed to save staff:', error);
-      toast.error(error?.error || 'An error occurred');
+      toast.error(error?.error || t(editingStaff ? 'updateError' : 'createError'));
     } finally {
       setSubmitting(false);
     }
@@ -290,13 +300,13 @@ export default function StaffPage() {
 
       if (result.success) {
         await loadStaff();
-        toast.success('Staff deleted successfully');
+        toast.success(t('deleteSuccess'));
       } else {
-        toast.error(result.error || 'Failed to delete staff');
+        toast.error(result.error || t('deleteError'));
       }
     } catch (error: any) {
       console.error('Failed to delete staff:', error);
-      toast.error(error?.error || 'An error occurred');
+      toast.error(error?.error || t('deleteError'));
     } finally {
       setDeleteDialogOpen(false);
       setStaffToDelete(null);
@@ -308,11 +318,11 @@ export default function StaffPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Users className="h-8 w-8 text-green-600" />
-          <h1 className="text-3xl font-bold text-gray-900">Staff</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{t('title')}</h1>
         </div>
         <Button onClick={() => handleOpenDialog()}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Staff
+          {t('addStaff')}
         </Button>
       </div>
 
@@ -323,7 +333,7 @@ export default function StaffPage() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Search staff..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -337,7 +347,7 @@ export default function StaffPage() {
                   value={filterBranchId}
                   onChange={(value) => setFilterBranchId(value)}
                   filterBySelected={true}
-                  placeholder="All Branches"
+                  placeholder={t('allBranches')}
                 />
               </div>
             )}
@@ -346,7 +356,7 @@ export default function StaffPage() {
               <RoleSelector
                 value={filterRoleId}
                 onChange={(value) => setFilterRoleId(value)}
-                placeholder="All Roles"
+                placeholder={t('allRoles')}
               />
             </div>
 
@@ -364,26 +374,26 @@ export default function StaffPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Full Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Role</TableHead>
-                {hasMultipleBranches && <TableHead>Branch</TableHead>}
-                <TableHead>Salary</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('fullName')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('phone')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('role')}</TableHead>
+                {hasMultipleBranches && <TableHead className={getTableHeadClass()}>{t('branch')}</TableHead>}
+                <TableHead className={getTableHeadClass()}>{t('salary')}</TableHead>
+                <TableHead className={getTableHeadClass()}>{t('status')}</TableHead>
+                <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 7 : 6} className="text-center py-8">
-                    Loading...
+                    {t('loading')}
                   </TableCell>
                 </TableRow>
               ) : staff.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={hasMultipleBranches ? 7 : 6} className="text-center py-8 text-gray-500">
-                    No staff found
+                    {t('noStaff')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -396,7 +406,7 @@ export default function StaffPage() {
                     <TableCell>${member.baseSalary}</TableCell>
                     <TableCell>
                       <Badge variant={member.isActive ? 'default' : 'secondary'}>
-                        {member.isActive ? 'Active' : 'Inactive'}
+                        {member.isActive ? t('statusActive') : t('statusInactive')}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
@@ -418,7 +428,11 @@ export default function StaffPage() {
           {!loading && staff.length > 0 && (
             <div className="flex items-center justify-between px-6 py-4 border-t">
               <div className="text-sm text-gray-500">
-                Showing {page * rowsPerPage + 1} to {Math.min((page + 1) * rowsPerPage, totalCount)} of {totalCount} results
+                {t('showingResults', {
+                  from: page * rowsPerPage + 1,
+                  to: Math.min((page + 1) * rowsPerPage, totalCount),
+                  total: totalCount
+                })}
               </div>
               <div className="flex items-center gap-2">
                 <Select value={String(rowsPerPage)} onValueChange={(value) => { setRowsPerPage(parseInt(value)); setPage(0); }}>
@@ -426,17 +440,17 @@ export default function StaffPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="5">5 per page</SelectItem>
-                    <SelectItem value="10">10 per page</SelectItem>
-                    <SelectItem value="25">25 per page</SelectItem>
-                    <SelectItem value="50">50 per page</SelectItem>
+                    <SelectItem value="5">5 {t('perPage')}</SelectItem>
+                    <SelectItem value="10">10 {t('perPage')}</SelectItem>
+                    <SelectItem value="25">25 {t('perPage')}</SelectItem>
+                    <SelectItem value="50">50 {t('perPage')}</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex gap-1">
-                  <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>First</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>Previous</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>Next</Button>
-                  <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>Last</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0}>{t('first')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>{t('previous')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>{t('next')}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)} disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}>{t('last')}</Button>
                 </div>
               </div>
             </div>
@@ -447,16 +461,16 @@ export default function StaffPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingStaff ? 'Edit Staff' : 'Create New Staff'}</DialogTitle>
+            <DialogTitle>{editingStaff ? t('editStaff') : t('createNewStaff')}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
             {/* Basic Information */}
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-gray-700">Basic Information</h3>
+              <h3 className="text-sm font-semibold text-gray-700">{t('basicInformation')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="firstName">First Name *</Label>
+                  <Label htmlFor="firstName">{t('firstName')} *</Label>
                   <Input
                     id="firstName"
                     value={formData.firstName}
@@ -467,7 +481,7 @@ export default function StaffPage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Label htmlFor="lastName">{t('lastName')} *</Label>
                   <Input
                     id="lastName"
                     value={formData.lastName}
@@ -480,7 +494,7 @@ export default function StaffPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">{t('phone')}</Label>
                   <Input
                     id="phone"
                     value={formData.phone}
@@ -489,7 +503,7 @@ export default function StaffPage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="hireDate">Hire Date</Label>
+                  <Label htmlFor="hireDate">{t('hireDate')}</Label>
                   <Input
                     id="hireDate"
                     type="date"
@@ -502,10 +516,10 @@ export default function StaffPage() {
 
             {/* Employment Details */}
             <div className="space-y-2 border-t pt-4">
-              <h3 className="text-sm font-semibold text-gray-700">Employment Details</h3>
+              <h3 className="text-sm font-semibold text-gray-700">{t('employmentDetails')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="baseSalary">Base Salary *</Label>
+                  <Label htmlFor="baseSalary">{t('baseSalary')} *</Label>
                   <Input
                     id="baseSalary"
                     type="number"
@@ -519,7 +533,7 @@ export default function StaffPage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="roleID">Role</Label>
+                  <Label htmlFor="roleID">{t('role')}</Label>
                   <RoleSelector
                     value={formData.roleID}
                     onChange={(value) => setFormData({ ...formData, roleID: value })}
@@ -529,7 +543,7 @@ export default function StaffPage() {
 
               {!editingStaff && (
                 <div className="grid gap-2">
-                  <Label htmlFor="branchId">Branch *</Label>
+                  <Label htmlFor="branchId">{t('branch')} *</Label>
                   <BranchSelector
                     value={formData.branchId}
                     onChange={(value) => setFormData({ ...formData, branchId: value })}
@@ -543,10 +557,10 @@ export default function StaffPage() {
 
             {/* Work Schedule */}
             <div className="space-y-2 border-t pt-4">
-              <h3 className="text-sm font-semibold text-gray-700">Work Schedule</h3>
+              <h3 className="text-sm font-semibold text-gray-700">{t('workSchedule')}</h3>
               <div className="grid grid-cols-3 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="workStartTime">Start Time</Label>
+                  <Label htmlFor="workStartTime">{t('workStartTime')}</Label>
                   <Input
                     id="workStartTime"
                     type="time"
@@ -556,7 +570,7 @@ export default function StaffPage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="workEndTime">End Time</Label>
+                  <Label htmlFor="workEndTime">{t('workEndTime')}</Label>
                   <Input
                     id="workEndTime"
                     type="time"
@@ -566,7 +580,7 @@ export default function StaffPage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="gracePeriod">Grace Period (min)</Label>
+                  <Label htmlFor="gracePeriod">{t('gracePeriod')}</Label>
                   <Input
                     id="gracePeriod"
                     type="number"
@@ -579,7 +593,7 @@ export default function StaffPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="work_days">Work Days (per month)</Label>
+                <Label htmlFor="work_days">{t('workDays')}</Label>
                 <Input
                   id="work_days"
                   type="number"
@@ -593,25 +607,25 @@ export default function StaffPage() {
 
             {/* System & Permissions */}
             <div className="space-y-2 border-t pt-4">
-              <h3 className="text-sm font-semibold text-gray-700">System & Permissions</h3>
+              <h3 className="text-sm font-semibold text-gray-700">{t('systemPermissions')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="deviceUserID">Device User ID</Label>
+                  <Label htmlFor="deviceUserID">{t('deviceUserID')}</Label>
                   <Input
                     id="deviceUserID"
                     value={formData.deviceUserID}
                     onChange={(e) => setFormData({ ...formData, deviceUserID: e.target.value })}
-                    placeholder="Optional"
+                    placeholder={t('optional')}
                   />
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="userId">User ID</Label>
+                  <Label htmlFor="userId">{t('userId')}</Label>
                   <Input
                     id="userId"
                     value={formData.userId}
                     onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
-                    placeholder="Optional"
+                    placeholder={t('optional')}
                     disabled={!!editingStaff}
                   />
                 </div>
@@ -625,7 +639,7 @@ export default function StaffPage() {
                     onCheckedChange={(checked) => setFormData({ ...formData, show_salary: checked as boolean })}
                   />
                   <Label htmlFor="show_salary" className="font-normal cursor-pointer">
-                    Show Salary Information
+                    {t('showSalary')}
                   </Label>
                 </div>
 
@@ -636,7 +650,7 @@ export default function StaffPage() {
                     onCheckedChange={(checked) => setFormData({ ...formData, show_attend: checked as boolean })}
                   />
                   <Label htmlFor="show_attend" className="font-normal cursor-pointer">
-                    Show Attendance Information
+                    {t('showAttendance')}
                   </Label>
                 </div>
 
@@ -647,7 +661,7 @@ export default function StaffPage() {
                     onCheckedChange={(checked) => setFormData({ ...formData, show_Leave: checked as boolean })}
                   />
                   <Label htmlFor="show_Leave" className="font-normal cursor-pointer">
-                    Show Leave Information
+                    {t('showLeave')}
                   </Label>
                 </div>
 
@@ -658,7 +672,7 @@ export default function StaffPage() {
                     onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked as boolean })}
                   />
                   <Label htmlFor="isActive" className="font-normal cursor-pointer">
-                    Active Status
+                    {t('activeStatus')}
                   </Label>
                 </div>
               </div>
@@ -666,9 +680,9 @@ export default function StaffPage() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>Cancel</Button>
+            <Button variant="outline" onClick={handleCloseDialog} disabled={submitting}>{t('cancel')}</Button>
             <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting ? 'Saving...' : (editingStaff ? 'Save' : 'Create')}
+              {submitting ? t('saving') : (editingStaff ? t('save') : t('create'))}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -678,24 +692,24 @@ export default function StaffPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Staff Member</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteStaff')}</AlertDialogTitle>
             <AlertDialogDescription>
               {staffToDelete && (
                 <>
-                  Are you sure you want to delete <span className="font-semibold">{staffToDelete.fullName}</span>?
+                  {t('deleteConfirm', { name: staffToDelete.fullName })}
                   <br />
-                  This action cannot be undone.
+                  {t('deleteWarning')}
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-red-600 hover:bg-red-700"
             >
-              Delete
+              {t('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

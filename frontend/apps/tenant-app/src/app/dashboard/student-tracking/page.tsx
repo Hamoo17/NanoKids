@@ -2,6 +2,8 @@
 
 import { useEffect, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations, useLocale } from 'next-intl';
+import { toast } from 'sonner';
 import type { 
   StudentDailyTrackingDto, 
   CreateStudentDailyTrackingDto, 
@@ -33,20 +35,29 @@ import { useApiClient } from '@/lib/api-client';
 type AttendanceStatus = 'Present' | 'Absent' | 'Late' | 'Excused';
 
 export default function StudentDailyTrackingPage() {
+  const t = useTranslations('studentTracking');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  
+  // Helper function for RTL text alignment
+  const getTableHeadClass = (baseClass = '') => {
+    const arabicClass = locale === 'ar' ? 'text-align-last-right' : '';
+    return baseClass ? `${baseClass} ${arabicClass}` : arabicClass;
+  };
+  
   const router = useRouter();
-  const { selectedBranches } = useBranchContext();
+  const { selectedBranches, hasMultipleBranches, isAllBranchesSelected } = useBranchContext();
   const selectedBranchId = selectedBranches.includes('__all__') ? undefined : selectedBranches[0];
   const apiClient = useApiClient();
 
   const [trackings, setTrackings] = useState<StudentDailyTrackingDto[]>([]);
   const [students, setStudents] = useState<StudentDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStudentId, setFilterStudentId] = useState<string>('');
   const [filterDate, setFilterDate] = useState<string>('');
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize] = useState(25);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [totalCount, setTotalCount] = useState(0);
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -84,8 +95,11 @@ export default function StudentDailyTrackingPage() {
     }
 
     loadStudents();
+  }, [router]);
+
+  useEffect(() => {
     loadTrackings();
-  }, [router, selectedBranchId, pageNumber, searchTerm, filterStudentId, filterDate]);
+  }, [page, rowsPerPage, searchTerm, filterStudentId, filterDate, selectedBranchId]);
 
   const loadStudents = async () => {
     try {
@@ -113,8 +127,8 @@ export default function StudentDailyTrackingPage() {
     try {
       setLoading(true);
       const result = await apiClient.studentDailyTracking.getStudentDailyTrackings({
-        pageNumber,
-        pageSize,
+        pageNumber: page + 1,
+        pageSize: rowsPerPage,
         branchId: selectedBranchId || undefined,
         studentId: filterStudentId || undefined,
         trackingDate: filterDate || undefined,
@@ -125,10 +139,10 @@ export default function StudentDailyTrackingPage() {
         setTrackings(result.data.items);
         setTotalCount(result.data.totalCount);
       } else {
-        setError(result.error || 'Failed to load daily trackings');
+        console.error('Failed to load trackings:', result.error);
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      console.error('Failed to load trackings:', err);
     } finally {
       setLoading(false);
     }
@@ -138,19 +152,19 @@ export default function StudentDailyTrackingPage() {
     const errors: Record<string, string> = {};
 
     if (!formData.studentId.trim()) {
-      errors.studentId = 'Student is required';
+      errors.studentId = t('studentRequired');
     }
 
     if (!formData.trackingDate) {
-      errors.trackingDate = 'Date is required';
+      errors.trackingDate = t('dateRequired');
     }
 
     if (!formData.attendanceStatus) {
-      errors.attendanceStatus = 'Attendance status is required';
+      errors.attendanceStatus = t('attendanceRequired');
     }
 
     if (formData.waterTakenCount < 0) {
-      errors.waterTakenCount = 'Water count cannot be negative';
+      errors.waterTakenCount = t('waterCountNegative');
     }
 
     setFormErrors(errors);
@@ -159,7 +173,6 @@ export default function StudentDailyTrackingPage() {
 
   const handleCreateSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
 
     if (!validateForm()) return;
 
@@ -173,21 +186,21 @@ export default function StudentDailyTrackingPage() {
         setIsCreateDialogOpen(false);
         resetForm();
         loadTrackings();
+        toast.success(t('createSuccess'));
       } else {
         if (result.validationErrors) {
-          setError(result.validationErrors.join('\n'));
+          toast.error(result.validationErrors.join('\n'));
         } else {
-          setError(result.error || 'Failed to create daily tracking record');
+          toast.error(result.error || t('createError'));
         }
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('createError'));
     }
   };
 
   const handleEditSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
 
     if (!selectedTracking || !validateForm()) return;
 
@@ -217,15 +230,16 @@ export default function StudentDailyTrackingPage() {
         setSelectedTracking(null);
         resetForm();
         loadTrackings();
+        toast.success(t('updateSuccess'));
       } else {
         if (result.validationErrors) {
-          setError(result.validationErrors.join('\n'));
+          toast.error(result.validationErrors.join('\n'));
         } else {
-          setError(result.error || 'Failed to update daily tracking record');
+          toast.error(result.error || t('updateError'));
         }
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('updateError'));
     }
   };
 
@@ -239,11 +253,15 @@ export default function StudentDailyTrackingPage() {
         setIsDeleteDialogOpen(false);
         setSelectedTracking(null);
         loadTrackings();
+        toast.success(t('deleteSuccess'));
       } else {
-        setError(result.error || 'Failed to delete daily tracking record');
+        toast.error(result.error || t('deleteError'));
       }
     } catch (err: any) {
-      setError(err.error || 'An unexpected error occurred');
+      toast.error(err.error || t('deleteError'));
+    } finally {
+      setIsDeleteDialogOpen(false);
+      setSelectedTracking(null);
     }
   };
 
@@ -272,7 +290,6 @@ export default function StudentDailyTrackingPage() {
       branchId: tracking.branchId
     });
     setFormErrors({});
-    setError('');
     setIsEditDialogOpen(true);
   };
 
@@ -300,7 +317,6 @@ export default function StudentDailyTrackingPage() {
       branchId: selectedBranchId || ''
     });
     setFormErrors({});
-    setError('');
   };
 
   const getAttendanceBadgeVariant = (status: string) => {
@@ -313,13 +329,11 @@ export default function StudentDailyTrackingPage() {
     }
   };
 
-  const totalPages = Math.ceil(totalCount / pageSize);
-
   if (loading && trackings.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-lg font-medium">Loading...</div>
+          <div className="text-lg font-medium">{tCommon('loading')}</div>
         </div>
       </div>
     );
@@ -330,42 +344,27 @@ export default function StudentDailyTrackingPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ClipboardList className="h-8 w-8 text-green-600" />
-          <h2 className="text-3xl font-bold">Student Daily Tracking</h2>
+          <h2 className="text-3xl font-bold">{t('title')}</h2>
         </div>
         <Button onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Tracking Record
+          {t('addTracking')}
         </Button>
       </div>
 
-      {error && (
-        <div className="rounded-md bg-red-50 p-4">
-          <div className="flex">
-            <div className="flex-shrink-0">
-              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-red-800 whitespace-pre-line">{error}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
+          <CardTitle>{t('filters')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="search">Search</Label>
+              <Label htmlFor="search">{tCommon('search')}</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="search"
-                  placeholder="Search by student name or notes..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -373,16 +372,16 @@ export default function StudentDailyTrackingPage() {
               </div>
             </div>
             <div>
-              <Label htmlFor="filterStudent">Filter by Student</Label>
+              <Label htmlFor="filterStudent">{t('filterByStudent')}</Label>
               <Select 
                 value={filterStudentId || '__all__'} 
                 onValueChange={(val) => setFilterStudentId(val === '__all__' ? '' : val)}
               >
                 <SelectTrigger id="filterStudent">
-                  <SelectValue placeholder="All students" />
+                  <SelectValue placeholder={t('allStudents')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__all__">All students</SelectItem>
+                  <SelectItem value="__all__">{t('allStudents')}</SelectItem>
                   {students.map((student) => (
                     <SelectItem key={student.id} value={student.id}>
                       {student.firstName} {student.lastName}
@@ -392,7 +391,7 @@ export default function StudentDailyTrackingPage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="filterDate">Filter by Date</Label>
+              <Label htmlFor="filterDate">{t('filterByDate')}</Label>
               <Input
                 id="filterDate"
                 type="date"
@@ -410,22 +409,22 @@ export default function StudentDailyTrackingPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Attendance</TableHead>
-                  <TableHead>Check In</TableHead>
-                  <TableHead>Check Out</TableHead>
-                  <TableHead>Meals</TableHead>
-                  <TableHead>Water</TableHead>
-                  <TableHead>Nap Time</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('date')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('student')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('attendance')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('checkIn')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('checkOut')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('meals')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('water')}</TableHead>
+                  <TableHead className={getTableHeadClass()}>{t('napTime')}</TableHead>
+                  <TableHead className={getTableHeadClass('text-right')}>{tCommon('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {trackings.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={9} className="text-center py-8 text-gray-500">
-                      No tracking records found. Click "Add Tracking Record" to create one.
+                      {t('noTrackings')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -445,7 +444,7 @@ export default function StudentDailyTrackingPage() {
                       <TableCell className="max-w-[200px] truncate">
                         {tracking.meals || '-'}
                       </TableCell>
-                      <TableCell>{tracking.waterTakenCount} cups</TableCell>
+                      <TableCell>{tracking.waterTakenCount} {t('cups')}</TableCell>
                       <TableCell>{tracking.napTime || '-'}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
@@ -472,27 +471,31 @@ export default function StudentDailyTrackingPage() {
             </Table>
           </div>
 
-          {totalPages > 1 && (
+          {Math.ceil(totalCount / rowsPerPage) > 1 && (
             <div className="flex items-center justify-between mt-4">
               <div className="text-sm text-gray-700">
-                Showing {trackings.length} of {totalCount} records
+                {t('showingResults', {
+                  from: page * rowsPerPage + 1,
+                  to: Math.min((page + 1) * rowsPerPage, totalCount),
+                  total: totalCount
+                })}
               </div>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPageNumber(Math.max(1, pageNumber - 1))}
-                  disabled={pageNumber === 1}
+                  onClick={() => setPage(Math.max(0, page - 1))}
+                  disabled={page === 0}
                 >
-                  Previous
+                  {t('previous')}
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPageNumber(Math.min(totalPages, pageNumber + 1))}
-                  disabled={pageNumber === totalPages}
+                  onClick={() => setPage(Math.min(Math.ceil(totalCount / rowsPerPage) - 1, page + 1))}
+                  disabled={page >= Math.ceil(totalCount / rowsPerPage) - 1}
                 >
-                  Next
+                  {t('next')}
                 </Button>
               </div>
             </div>
@@ -504,21 +507,21 @@ export default function StudentDailyTrackingPage() {
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Daily Tracking Record</DialogTitle>
+            <DialogTitle>{t('addTracking')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateSubmit} className="space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Basic Information</h3>
+              <h3 className="text-lg font-semibold">{t('basicInfo')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="create-student">Student *</Label>
+                  <Label htmlFor="create-student">{t('student')} *</Label>
                   <Select
                     value={formData.studentId}
                     onValueChange={(value) => setFormData({ ...formData, studentId: value })}
                   >
                     <SelectTrigger id="create-student" className={formErrors.studentId ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="Select student" />
+                      <SelectValue placeholder={t('selectStudent')} />
                     </SelectTrigger>
                     <SelectContent>
                       {students.map((student) => (
@@ -534,7 +537,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="create-date">Date *</Label>
+                  <Label htmlFor="create-date">{t('date')} *</Label>
                   <Input
                     id="create-date"
                     type="date"
@@ -548,7 +551,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="create-attendance">Attendance Status *</Label>
+                  <Label htmlFor="create-attendance">{t('attendanceStatus')} *</Label>
                   <Select
                     value={formData.attendanceStatus}
                     onValueChange={(value) => setFormData({ ...formData, attendanceStatus: value as AttendanceStatus })}
@@ -557,10 +560,10 @@ export default function StudentDailyTrackingPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Present">Present</SelectItem>
-                      <SelectItem value="Absent">Absent</SelectItem>
-                      <SelectItem value="Late">Late</SelectItem>
-                      <SelectItem value="Excused">Excused</SelectItem>
+                      <SelectItem value="Present">{t('present')}</SelectItem>
+                      <SelectItem value="Absent">{t('absent')}</SelectItem>
+                      <SelectItem value="Late">{t('late')}</SelectItem>
+                      <SelectItem value="Excused">{t('excused')}</SelectItem>
                     </SelectContent>
                   </Select>
                   {formErrors.attendanceStatus && (
@@ -572,10 +575,10 @@ export default function StudentDailyTrackingPage() {
 
             {/* Time Tracking */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Time Tracking</h3>
+              <h3 className="text-lg font-semibold">{t('timeTracking')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="create-checkin">Check In Time</Label>
+                  <Label htmlFor="create-checkin">{t('checkIn')}</Label>
                   <Input
                     id="create-checkin"
                     type="time"
@@ -585,7 +588,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="create-checkout">Check Out Time</Label>
+                  <Label htmlFor="create-checkout">{t('checkOut')}</Label>
                   <Input
                     id="create-checkout"
                     type="time"
@@ -595,7 +598,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="create-naptime">Nap Time</Label>
+                  <Label htmlFor="create-naptime">{t('napTime')}</Label>
                   <Input
                     id="create-naptime"
                     type="time"
@@ -608,50 +611,50 @@ export default function StudentDailyTrackingPage() {
 
             {/* Daily Care */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Daily Care</h3>
+              <h3 className="text-lg font-semibold">{t('dailyCare')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="create-meals">Meals</Label>
+                  <Label htmlFor="create-meals">{t('meals')}</Label>
                   <Input
                     id="create-meals"
-                    placeholder="e.g., Breakfast, Lunch, Snack"
+                    placeholder={t('mealsPlaceholder')}
                     value={formData.meals}
                     onChange={(e) => setFormData({ ...formData, meals: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="create-medicine">Medicine</Label>
+                  <Label htmlFor="create-medicine">{t('medicine')}</Label>
                   <Input
                     id="create-medicine"
-                    placeholder="e.g., Allergy medication"
+                    placeholder={t('medicinePlaceholder')}
                     value={formData.medicine}
                     onChange={(e) => setFormData({ ...formData, medicine: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="create-activities">Activities</Label>
+                  <Label htmlFor="create-activities">{t('activities')}</Label>
                   <Input
                     id="create-activities"
-                    placeholder="e.g., Playtime, Art, Reading"
+                    placeholder={t('activitiesPlaceholder')}
                     value={formData.activities}
                     onChange={(e) => setFormData({ ...formData, activities: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="create-toilet">Toilet Visits</Label>
+                  <Label htmlFor="create-toilet">{t('toiletVisits')}</Label>
                   <Input
                     id="create-toilet"
-                    placeholder="e.g., 3 times"
+                    placeholder={t('toiletPlaceholder')}
                     value={formData.toiletVisits}
                     onChange={(e) => setFormData({ ...formData, toiletVisits: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="create-water">Water Taken (cups)</Label>
+                  <Label htmlFor="create-water">{t('waterTaken')}</Label>
                   <Input
                     id="create-water"
                     type="number"
@@ -669,34 +672,34 @@ export default function StudentDailyTrackingPage() {
 
             {/* Observations */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Observations</h3>
+              <h3 className="text-lg font-semibold">{t('observations')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="create-mood">Mood</Label>
+                  <Label htmlFor="create-mood">{t('mood')}</Label>
                   <Input
                     id="create-mood"
-                    placeholder="e.g., Happy, Energetic"
+                    placeholder={t('moodPlaceholder')}
                     value={formData.mood}
                     onChange={(e) => setFormData({ ...formData, mood: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="create-behavior">Behavior</Label>
+                  <Label htmlFor="create-behavior">{t('behavior')}</Label>
                   <Input
                     id="create-behavior"
-                    placeholder="e.g., Cooperative, Playful"
+                    placeholder={t('behaviorPlaceholder')}
                     value={formData.behavior}
                     onChange={(e) => setFormData({ ...formData, behavior: e.target.value })}
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <Label htmlFor="create-notes">Notes</Label>
+                  <Label htmlFor="create-notes">{t('notes')}</Label>
                   <textarea
                     id="create-notes"
                     className="w-full px-3 py-2 border rounded-md min-h-[100px]"
-                    placeholder="Additional notes about the day..."
+                    placeholder={t('notesPlaceholder')}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   />
@@ -706,9 +709,9 @@ export default function StudentDailyTrackingPage() {
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                Cancel
+                {tCommon('cancel')}
               </Button>
-              <Button type="submit">Create Record</Button>
+              <Button type="submit">{tCommon('create')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -718,12 +721,12 @@ export default function StudentDailyTrackingPage() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Daily Tracking Record</DialogTitle>
+            <DialogTitle>{t('editTracking')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="space-y-6">
             {/* Basic Information (Read-only) */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Basic Information</h3>
+              <h3 className="text-lg font-semibold">{t('basicInfo')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>Student</Label>
@@ -855,10 +858,10 @@ export default function StudentDailyTrackingPage() {
 
             {/* Observations */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Observations</h3>
+              <h3 className="text-lg font-semibold">{t('observations')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-mood">Mood</Label>
+                  <Label htmlFor="edit-mood">{t('mood')}</Label>
                   <Input
                     id="edit-mood"
                     value={formData.mood}
@@ -867,7 +870,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="edit-behavior">Behavior</Label>
+                  <Label htmlFor="edit-behavior">{t('behavior')}</Label>
                   <Input
                     id="edit-behavior"
                     value={formData.behavior}
@@ -876,7 +879,7 @@ export default function StudentDailyTrackingPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <Label htmlFor="edit-notes">Notes</Label>
+                  <Label htmlFor="edit-notes">{t('notes')}</Label>
                   <textarea
                     id="edit-notes"
                     className="w-full px-3 py-2 border rounded-md min-h-[100px]"
@@ -889,9 +892,9 @@ export default function StudentDailyTrackingPage() {
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
+                {tCommon('cancel')}
               </Button>
-              <Button type="submit">Update Record</Button>
+              <Button type="submit">{tCommon('save')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -901,17 +904,18 @@ export default function StudentDailyTrackingPage() {
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteTracking')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will delete the tracking record for {selectedTracking?.studentName} on{' '}
-              {selectedTracking && new Date(selectedTracking.trackingDate).toLocaleDateString()}.
-              This action cannot be undone.
+              {selectedTracking && t('deleteConfirm', { 
+                student: selectedTracking.studentName,
+                date: new Date(selectedTracking.trackingDate).toLocaleDateString()
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
+              {tCommon('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
