@@ -147,13 +147,27 @@ jobs:
         working-directory: ./frontend
         env:
           NODE_TLS_REJECT_UNAUTHORIZED: '0'
-        run: pnpm build:landing
+        run: |
+          pnpm build:landing
+          echo "Build completed. Checking output directory..."
+          ls -la apps/landing-page/out/ || echo "out/ directory not found"
+          ls -la apps/landing-page/dist/ || echo "dist/ directory not found"
+        shell: bash
         
       - name: Deploy Landing Page
         run: |
           rm -rf /home/nanokids/htdocs/nanokids.online/*
-          cp -r frontend/apps/landing-page/out/* /home/nanokids/htdocs/nanokids.online/
-          echo "Landing Page deployed to /home/nanokids/htdocs/nanokids.online"
+          if [ -d "frontend/apps/landing-page/out" ]; then
+            cp -r frontend/apps/landing-page/out/* /home/nanokids/htdocs/nanokids.online/
+            echo "Landing Page deployed from out/ to /home/nanokids/htdocs/nanokids.online"
+          elif [ -d "frontend/apps/landing-page/dist" ]; then
+            cp -r frontend/apps/landing-page/dist/* /home/nanokids/htdocs/nanokids.online/
+            echo "Landing Page deployed from dist/ to /home/nanokids/htdocs/nanokids.online"
+          else
+            echo "Error: No build output directory found"
+            ls -la frontend/apps/landing-page/
+            exit 1
+          fi
         shell: bash
         
       - name: Deployment Summary
