@@ -18,6 +18,7 @@
     "build:console": "pnpm --filter @nanokids/console build",
     "build:tenant": "pnpm --filter @nanokids/tenant-app build",
     "build:landing": "pnpm --filter @nanokids/landing-page build",
+    "build:landing-page": "pnpm --filter @nanokids/landing-page build",
     "build:packages": "pnpm --filter @nanokids/api-client build && pnpm --filter @nanokids/auth build && pnpm --filter @nanokids/ui build",
     "build:all": "pnpm -r build",
     "lint": "pnpm -r lint",
