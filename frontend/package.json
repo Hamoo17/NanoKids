@@ -13,9 +13,12 @@
     "dev:landing": "pnpm --filter @nanokids/landing dev",
     "dev:all": "pnpm -r --parallel dev",
     "build:api-client": "pnpm --filter @nanokids/api-client build",
+    "build:auth": "pnpm --filter @nanokids/auth build",
+    "build:ui": "pnpm --filter @nanokids/ui build",
     "build:console": "pnpm --filter @nanokids/console build",
     "build:tenant": "pnpm --filter @nanokids/tenant-app build",
-    "build:landing": "pnpm --filter @nanokids/landing build",
+    "build:landing": "pnpm --filter @nanokids/landing-page build",
+    "build:packages": "pnpm --filter @nanokids/api-client build && pnpm --filter @nanokids/auth build && pnpm --filter @nanokids/ui build",
     "build:all": "pnpm -r build",
     "lint": "pnpm -r lint",
     "clean": "pnpm -r clean && rm -rf node_modules"
